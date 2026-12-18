@@ -1,0 +1,13 @@
+#!/bin/bash
+# Blocks any commit that includes a file over 50 MB.
+limit=$((50 * 1024 * 1024))
+blocked=0
+while IFS= read -r -d '' f; do
+  [ -f "$f" ] || continue
+  size=$(wc -c < "$f" | tr -d ' ')
+  if [ "$size" -gt "$limit" ]; then
+    echo "Blocked: $f is over the 50 MB limit ($size bytes). Unstage it with: git rm --cached \"$f\""
+    blocked=1
+  fi
+done < <(git diff --cached --name-only -z --diff-filter=AM)
+exit $blocked

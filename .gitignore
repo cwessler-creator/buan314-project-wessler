@@ -1,0 +1,58 @@
+# ---- Temporary files ----
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+*~
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.cache/
+# LaTeX build leftovers (the compiled PDF itself is kept)
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fdb_latexmk
+*.fls
+
+# ---- Scratch folder for quick trials ----
+scratch/
+
+# ---- Operating-system clutter ----
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+ehthumbs.db
+desktop.ini
+
+# ---- Passwords, keys and credentials ----
+.env
+.env.*
+*.env
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+*secret*
+*secrets*
+*credential*
+*credentials*
+*password*
+*.token
+kaggle.json
+
+# ---- Large files (over 50 MB) ----
+# Git cannot ignore files by size. Two protections instead:
+# 1) the raw downloads (150-310 MB each) are kept out by folder;
+# 2) .githooks/pre-commit blocks any staged file over 50 MB
+#    (turn it on once with: git config core.hooksPath .githooks).
+data/raw/*
+!data/raw/.gitkeep
