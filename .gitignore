@@ -56,3 +56,5 @@ kaggle.json
 #    (turn it on once with: git config core.hooksPath .githooks).
 data/raw/*
 !data/raw/.gitkeep
+# 3) processed data files are rebuilt by the numbered scripts and can exceed 50 MB.
+data/processed/*.parquet
