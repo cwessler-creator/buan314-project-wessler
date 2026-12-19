@@ -61,6 +61,49 @@ def show(table, name):
         print(table.to_string(index=False))
 
 
+def fig_q04(t):
+    """Hexbin scatter: share late (x) against average delay (y) for every airport-day; color = number of
+    airport-days in each hexagon (log scale); black line = mean average delay within 10-point bands of share late."""
+    x, y = 100 * t.share_late, t.mean_delay
+    r = t.share_late.corr(t.mean_delay)
+    bands = np.minimum(np.floor(t.share_late * 10), 10).astype(int)  # 0 = 0 to under 10%, ..., 10 = exactly 100%
+    g = t.groupby(bands).mean_delay
+    tab = pd.DataFrame({"band_pct": [f"{10 * b} to under {10 * b + 10}" if b < 10 else "exactly 100" for b in g.size().index],
+                        "airport_days": g.size().values, "mean_delay_min": g.mean().round(2).values,
+                        "median_delay_min": g.median().round(2).values})
+    show(tab, "fig_q04")
+    print(f"All airport-days: n = {len(t):,}, r = {r:.4f}; share late {x.min():.1f}-{x.max():.1f}%, "
+          f"average delay {y.min():.2f} to {y.max():.2f} min")
+    fig, ax = plt.subplots(figsize=(REPORT_WIDTH, 5.4))
+    hb = ax.hexbin(x, y, gridsize=(45, 30), bins="log", mincnt=1, cmap="cividis_r", linewidths=0.2, edgecolors="white")
+    mids = np.array([10 * b + 5 if b < 10 else 100 for b in g.size().index])
+    ax.plot(mids, g.mean().values, color="black", linewidth=1.4, marker="o", markersize=3.5, zorder=3,
+            label="Mean average delay in each 10-point band of share late")
+    ax.axhline(0, color=NEUTRAL["edge"], linewidth=0.8, zorder=2)
+    ax.text(0.98, 0.04, f"r = {r:.2f} (n = {len(t):,} airport-days)", transform=ax.transAxes, ha="right", va="bottom",
+            fontsize=9, fontweight="bold", color=NEUTRAL["text"],
+            path_effects=[patheffects.withStroke(linewidth=3, foreground="white")])
+    ax.xaxis.set_major_locator(MultipleLocator(10))
+    ax.xaxis.set_major_formatter(PercentFormatter(decimals=0))
+    ax.set_xlim(-2, 102)
+    ax.set_xlabel(SHARE_AXIS)
+    ax.set_ylabel(DELAY_AXIS.replace("; early", ";\nearly"))
+    ax.legend(loc="upper left", fontsize=7.5, frameon=True, framealpha=1, edgecolor="none")
+    cb = fig.colorbar(hb, ax=ax, fraction=0.04, pad=0.02)
+    cb.set_ticks([1, 10, 100, 1000], labels=["1", "10", "100", "1,000"])
+    cb.minorticks_off()
+    cb.set_label("Airport-days in each hexagon (log scale)", fontsize=8)
+    cb.ax.tick_params(labelsize=7.5)
+    cb.outline.set_visible(False)
+    title(fig, "There was a strong positive relationship between the percentage of flights arriving late and the average "
+               "arrival delay (r = 0.89).")
+    fig.tight_layout(rect=(0, 0.07, 1, 1))
+    caption(fig, f"Rows: {len(t):,} airport-days with an outcome (of 58,534), each one point in a hexagon; every airport-day is "
+                 "shown. Pearson r. Band means use the bands in output/tables/09_q04; the 23 airport-days at 90 to under 100% "
+                 "and the 5 at exactly 100% are fewer than 30 rows each.")
+    save_figure(fig, "fig_q04_share_late_vs_mean_delay")
+
+
 def fig_q05(t, shown=10):
     """Ranked dot plot: the `shown` highest and lowest airports, each dot the airport's mean share late and each
     line the middle half of its airport-days (25th-75th percentile); dashed line: mean of all airport-days."""
@@ -255,6 +298,7 @@ def main():
     d = pd.read_parquet(DATA)
     t = d[d.share_late.notna()].copy()
     t["share_late"], t["mean_delay"] = t.share_late.astype(float), t.mean_delay.astype(float)
+    fig_q04(t)
     fig_q05(t)
     two_panel_spread(t, "day_of_week", DAYS, {"mean_share_late_pct": [5, 2], "mean_delay_min": [2, 4]}, "fig_q07_day_of_week",
               "Fridays had the highest share of late departures (21.5%, 8,362 airport-days) and Tuesdays the lowest (17.4%, 8,433); "
