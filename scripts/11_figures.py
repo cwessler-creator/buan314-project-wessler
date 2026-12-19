@@ -188,43 +188,64 @@ def two_panel_spread(t, key, labels, highlight, name, finding, xlabel, show_year
 
 
 def fig_q09(t):
+    """Line chart overlaid by calendar month: 2019 (blue), June-December 2021 (vermillion, solid) and
+    January-July 2022 (vermillion, dashed), so the same month in each period sits in one column."""
     g = t.groupby("year_month")
-    tab = pd.DataFrame({"year_month": g.size().index, "year": g.year.first().values, "airport_days": g.size().values,
-                        "mean_share_late_pct": (100 * g.share_late.mean()).round(2).values})
+    tab = pd.DataFrame({"year_month": g.size().index, "year": g.year.first().values, "month": g.month.first().values,
+                        "airport_days": g.size().values, "mean_share_late_pct": (100 * g.share_late.mean()).round(2).values})
     tab["period"] = np.where(tab.year == 2019, "2019", "June 2021-July 2022")
     show(tab, "fig_q09")
     per = t.assign(period=np.where(t.year == 2019, "2019", "June 2021-July 2022")).groupby("period").share_late.agg(["size", "mean"])
     show(per.reset_index().assign(mean=lambda d: (100 * d["mean"]).round(2)).rename(columns={"size": "airport_days", "mean": "mean_share_late_pct"}),
-         "fig_q09 (period means)")
-    fig, ax = plt.subplots(figsize=(REPORT_WIDTH, 4.3))
-    pos = np.r_[np.arange(12), np.arange(13, 27)]  # one empty slot marks the break between Dec 2019 and Jun 2021
-    for period, color in COLORS["period"].items():
-        m = (tab.period == period).values
-        ax.plot(pos[m], tab.mean_share_late_pct[m], color=color, marker="o", markersize=4.5, linewidth=2, label=f"{period} (n = {int(per.loc[period, 'size']):,})")
-        ax.hlines(100 * per.loc[period, "mean"], pos[m].min(), pos[m].max(), color=color, linestyle="--", linewidth=1)
-        ax.text(pos[m].max() + 0.3, 100 * per.loc[period, "mean"], f"mean {100 * per.loc[period, 'mean']:.1f}%", color=color, fontsize=8, va="center")
-    ax.axvline(12, color=NEUTRAL["edge"], linestyle=":", linewidth=1)
-    ax.set_ylim(10.5, 28)
-    ax.text(12, 27.8, "break:\n2020-May 2021\nnot in data", ha="center", va="top", fontsize=7, color="#555555",
-            bbox={"facecolor": "white", "edgecolor": "none", "pad": 1})
-    for i in (tab.mean_share_late_pct.idxmax(), tab.mean_share_late_pct.idxmin()):
-        ax.annotate(f"{tab.year_month[i]}: {tab.mean_share_late_pct[i]:.1f}%\n(n = {tab.airport_days[i]:,})", (pos[i], tab.mean_share_late_pct[i]),
-                    xytext=(8, 2) if i == tab.mean_share_late_pct.idxmax() else (-8, -2), textcoords="offset points",
-                    ha="left" if i == tab.mean_share_late_pct.idxmax() else "right", va="bottom" if i == tab.mean_share_late_pct.idxmax() else "center", fontsize=7.5)
-    ticks = [i for i in range(len(tab)) if tab.year_month[i] in ("2019-01", "2019-04", "2019-07", "2019-10", "2021-06", "2021-10", "2022-01", "2022-04", "2022-07")]
-    ax.set_xticks(pos[ticks], [f"{MONTHS[int(tab.year_month[i][5:]) - 1]}\n{tab.year_month[i][:4]}" for i in ticks], fontsize=8)
-    ax.set_xlim(-0.8, 29.5)
+         "fig_q09 (period means, as in the title)")
+    match = []  # the same calendar months in both periods
+    for months, later in [(range(6, 13), 2021), (range(1, 8), 2022)]:
+        for yr in (2019, later):
+            m = t[(t.year == yr) & t.month.isin(months)].share_late
+            match.append({"months": f"{MONTHS[min(months) - 1]}-{MONTHS[max(months) - 1]}", "year": yr,
+                          "airport_days": len(m), "mean_share_late_pct": round(100 * m.mean(), 2)})
+    match = pd.DataFrame(match)
+    show(match, "fig_q09 (same months compared)")
+    full = {"Jan": "January", "Feb": "February", "Mar": "March", "Apr": "April", "May": "May", "Jun": "June", "Jul": "July",
+            "Aug": "August", "Sep": "September", "Oct": "October", "Nov": "November", "Dec": "December"}
+    lines = [(2019, COLORS["period"]["2019"], "-", "2019"),
+             (2021, COLORS["period"]["June 2021-July 2022"], "-", "June-December 2021"),
+             (2022, COLORS["period"]["June 2021-July 2022"], "--", "January-July 2022")]
+    fig, ax = plt.subplots(figsize=(REPORT_WIDTH, 5.0))
+    for yr, color, style, label in lines:
+        d = tab[tab.year == yr]
+        ax.plot(d.month - 1, d.mean_share_late_pct, color=color, linestyle=style, linewidth=2, marker="o", markersize=4.5,
+                label=f"{label} (n = {d.airport_days.sum():,})")
+    hi, lo = tab.mean_share_late_pct.idxmax(), tab.mean_share_late_pct.idxmin()
+    for i, dy in ((hi, 9), (lo, -10)):
+        r = tab.loc[i]
+        ax.annotate(f"{full[MONTHS[r.month - 1]]} {r.year}: {r.mean_share_late_pct:.1f}%\n(n = {r.airport_days:,})",
+                    (r.month - 1, r.mean_share_late_pct), xytext=(0, dy), textcoords="offset points", ha="center",
+                    va="bottom" if dy > 0 else "top", fontsize=8, fontweight="bold", color=NEUTRAL["text"],
+                    path_effects=[patheffects.withStroke(linewidth=3, foreground="white")])
+    m = match.set_index(["months", "year"]).mean_share_late_pct
+    n = match.set_index(["months", "year"]).airport_days
+    ax.text(0.01, 0.03, "Same months compared:\n"
+            f"Jun-Dec: 2019 {m['Jun-Dec', 2019]:.1f}% (n = {n['Jun-Dec', 2019]:,}), 2021 {m['Jun-Dec', 2021]:.1f}% (n = {n['Jun-Dec', 2021]:,})\n"
+            f"Jan-Jul: 2019 {m['Jan-Jul', 2019]:.1f}% (n = {n['Jan-Jul', 2019]:,}), 2022 {m['Jan-Jul', 2022]:.1f}% (n = {n['Jan-Jul', 2022]:,})",
+            transform=ax.transAxes, ha="left", va="bottom", fontsize=7.5, color=NEUTRAL["text"], linespacing=1.3,
+            bbox={"facecolor": "white", "edgecolor": "#CCCCCC", "pad": 3})
+    ax.set_xticks(range(12), MONTHS)
+    ax.set_xlim(-0.5, 11.5)
+    ax.set_ylim(9, 27.5)
     ax.yaxis.set_major_locator(MultipleLocator(2))
     ax.yaxis.set_major_formatter(PercentFormatter(decimals=0))
-    ax.set_ylabel("Mean share late (%)")
-    ax.set_xlabel(CB["year_month"]["label"])
+    ax.set_ylabel("Share of departures\narriving 15+ min late (%)")
+    ax.set_xlabel(CB["month"]["label"])
     ax.grid(axis="x", visible=False)
-    ax.legend(title=None, loc="lower right", fontsize=8)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), fontsize=7, ncol=3, frameon=False, handlelength=2.5,
+              columnspacing=1.2)
     title(fig, "The share of late departures was higher in June 2021-July 2022 (20.6%, 31,516 airport-days) than in 2019 (18.3%, "
                "27,005); the highest month was July 2021 (24.0%, 2,294) and the lowest September 2019 (13.2%, 2,216).")
-    fig.tight_layout(rect=(0, 0.1, 1, 1))
-    caption(fig, f"Rows: {len(t):,} airport-days with an outcome (of 58,534); {tab.airport_days.min():,}-{tab.airport_days.max():,} per month. "
-                 f"y-axis: {SHARE_AXIS}. Dashed lines: period means.")
+    fig.tight_layout(rect=(0, 0.075, 1, 1))
+    caption(fig, f"Rows: {len(t):,} airport-days with an outcome (of 58,534); {tab.airport_days.min():,}-{tab.airport_days.max():,} "
+                 "per month; each airport-day counts once. 2020 to May 2021 are not in the data. The period means in the title "
+                 "pool different months: June and July count twice in June 2021-July 2022.")
     save_figure(fig, "fig_q09_share_late_by_year_month")
 
 
