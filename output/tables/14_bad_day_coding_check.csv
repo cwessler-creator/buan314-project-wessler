@@ -1,0 +1,2 @@
+Rows,bad_day = 1,bad_day = 0,bad_day blank,Rows where bad_day follows the rule,Rows where it does not,Rows with share_late exactly 0.30 (coded 1),Smallest share_late with bad_day = 1,Largest share_late with bad_day = 0
+58534,8931,49590,13,58534,0,76,0.3,0.2998805256869773

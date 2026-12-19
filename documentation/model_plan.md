@@ -31,4 +31,4 @@ Known overlap: share_late_lag2 and mean_delay_lag2, r = 0.8858 (58,521 rows; out
 
 Baseline categories (chosen by the analyst 2026-12-18): Monday (day_of_week = 1) and January (month = 1). Each other day's and month's coefficient is read as the difference from Monday or from January, with the other predictors held the same.
 
-Status: model 1 (share_late) fitted 2026-12-18 by scripts/13_model_share_late.py: R-squared 0.2018, RMSE 10.47 percentage points, 58,456 rows (output/tables/13_share_late_*). Model 2 (bad_day) not yet fitted.
+Status: model 1 (share_late) fitted 2026-12-18 by scripts/13_model_share_late.py: R-squared 0.2018, RMSE 10.47 percentage points, 58,456 rows (output/tables/13_share_late_*). Model 2 (bad_day) fitted 2026-12-18 by scripts/14_model_bad_day.py: linear probability model, R-squared 0.1073, 58,456 rows, cutoff 0.5 (output/tables/14_bad_day_*).

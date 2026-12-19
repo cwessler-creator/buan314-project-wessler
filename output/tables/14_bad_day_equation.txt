@@ -1,0 +1,26 @@
+predicted probability of bad_day = -0.12725459
+    +1.06264193 x [share_late_7d_lag2]
+    +0.37477537 x [share_late_lag2]
+    -0.00107346 x [mean_delay_lag2]
+    +0.10507493 x [cancel_share_lag2]
+    +0.00004041 x [flights_scheduled]
+    -0.05255005 x [day_of_week: Tuesday]
+    -0.04179954 x [day_of_week: Wednesday]
+    +0.02099375 x [day_of_week: Thursday]
+    +0.01914497 x [day_of_week: Friday]
+    -0.02693831 x [day_of_week: Saturday]
+    +0.00190320 x [day_of_week: Sunday]
+    +0.02662117 x [month: Feb]
+    -0.00737191 x [month: Mar]
+    +0.01168182 x [month: Apr]
+    -0.00537536 x [month: May]
+    +0.03690502 x [month: Jun]
+    +0.01245056 x [month: Jul]
+    -0.00211668 x [month: Aug]
+    -0.02821880 x [month: Sep]
+    -0.00072741 x [month: Oct]
+    -0.04169881 x [month: Nov]
+    +0.04162770 x [month: Dec]
+
+Each [day_of_week: ...] and [month: ...] term is 1 on that day or month and 0 otherwise;
+Monday and January have no term (the comparison categories). Predictions are not capped at 0 or 1.
