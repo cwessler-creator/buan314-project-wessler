@@ -1,11 +1,10 @@
 % 03_preparation.tex -- analyst's draft text, word for word (LaTeX escapes only: % -> \%, _ -> \_, quotes -> ``'').
 % Lines starting with % are comments: "source:" names the table each number comes from;
-% "ANALYST:" marks something for the analyst to decide. Figures load by file name: main.tex must set
-% \graphicspath{{../../output/figures/}} (or the Overleaf equivalent) and load graphicx, booktabs.
+% "ANALYST:" marks something for the analyst to decide. Loaded by ../main.tex; figures come from ../figures/
+% and tables from ../tables/, both written by scripts/16_report_files.py.
 \section{Preparing the data}
 
-The data were cleaned and prepared using a series of numbered scripts. The original raw files were never changed. The cleaning process included 21 steps, with each decision made by the analyst (Appendix B). 
-% ANALYST: no Appendix B exists yet (the cleaning plan is documentation/cleaning_plan.md).
+The data were cleaned and prepared using a series of numbered scripts. The original raw files were never changed. The cleaning process included 21 steps, with each decision made by the analyst (Appendix~\ref{app:wrangling}). % Appendix B is the wrangling log; the full cleaning plan is documentation/cleaning_plan.md
 Some of the main steps included:
 
 \begin{itemize}
@@ -20,5 +19,4 @@ Some of the main steps included:
 
 \end{itemize}
 
-After completing the preparation, the final dataset contained 58,534 airport-days, representing 74 airports across 791 days. Of these, 13 airport-days did not have an arrival result, leaving 58,521 airport-days available for the outcome analysis. The codebook can be found in Appendix A. 
-% ANALYST: no Appendix A exists yet (the codebook is documentation/codebook.md).
+After completing the preparation, the final dataset contained 58,534 airport-days, representing 74 airports across 791 days. Of these, 13 airport-days did not have an arrival result, leaving 58,521 airport-days available for the outcome analysis. The codebook can be found in Appendix~\ref{app:codebook}.

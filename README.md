@@ -61,7 +61,7 @@ Assumes only Python is installed. Commands are typed in a terminal (Terminal on 
 | `output/figures/` | Report figures (PNG and PDF, 6.5 inches wide), named after the sub-question or model |
 | `documentation/` | Proposal, data provenance, data audit, cleaning plan, codebook, wrangling log, EDA plan, interactive plan, model plan, model interpretation, prompt log, postmortem |
 | `docs/` | The interactive report (`index.html`) and its color file, for GitHub Pages |
-| `report/static/` | LaTeX source and compiled PDF of the static report |
+| `report/static/` | LaTeX source of the static report: `main.tex`, `references.bib`, `sections/` (the text), and `tables/` and `figures/` (written by step 16). To compile, upload the folder to Overleaf and compile `main.tex` |
 | `presentation/` | Slides and the link to the recording |
 | `scratch/` | Quick trials; kept out of Git |
 | `.venv/` | The Python environment made in step 3 of the run instructions; kept out of Git |
@@ -89,7 +89,7 @@ Run in this order by `scripts/run_all.py`. Each line is taken from the descripti
 | 13 | `13_model_share_late.py` | Ordinary linear regression of share_late on the seven chosen predictors | `airport_days.parquet` | `output/tables/13_*`; `output/figures/fig_m1_*` |
 | 14 | `14_model_bad_day.py` | Linear probability model of bad_day on the same predictors, with the coding check and the 0.5-cutoff table | `airport_days.parquet` | `output/tables/14_*`; `output/figures/fig_m2_*` |
 | 15 | `15_case_predictions.py` | Both models' predictions for three cases, each value checked against the data's range | `airport_days.parquet`; step 13 and 14 estimates | `output/tables/15_*.csv` |
-| 16 | `16_report_tables.py` | LaTeX tables for the static report, built from the saved model tables | step 13, 14 and 15 tables | `report/static/tables/*.tex` |
+| 16 | `16_report_files.py` | Generated files of the static report: LaTeX tables built from the saved model tables, the codebook and wrangling log as appendix tables, and copies of the figures it uses | step 13, 14 and 15 tables; `documentation/codebook.md`, `documentation/wrangling_log.md`; step 09-14 figures | `report/static/tables/*.tex`, `report/static/figures/*.pdf` |
 
 ## Use of AI
 

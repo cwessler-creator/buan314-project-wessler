@@ -29,7 +29,7 @@ Sources are listed by code under the table (K = Kaggle, B = Bureau of Transporta
 <!-- BEGIN script 01 -->
 ## Files, sizes and checksums (written by scripts/01_download_data.py)
 
-- Run: 2026-12-19 14:21:29 -0700
+- Run: 2026-12-19 15:26:42 -0700
 - Landing page: https://www.kaggle.com/datasets/robikscube/flight-delay-dataset-20182022
 - File address: https://www.kaggle.com/api/v1/datasets/download/robikscube/flight-delay-dataset-20182022/{file name}
 - No sign-in, click-through, password or key was needed. Kaggle serves each parquet file inside a zip; the script unzips it and checks the result against the zip's own CRC-32. The dictionary is served as is and checked against the server's MD5.

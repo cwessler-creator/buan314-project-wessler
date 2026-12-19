@@ -1,7 +1,7 @@
 % 05_models.tex -- analyst's draft text, word for word (LaTeX escapes only: % -> \%, _ -> \_, quotes -> ``'').
 % Lines starting with % are comments: "source:" names the table each number comes from;
-% "ANALYST:" marks something for the analyst to decide. Figures load by file name: main.tex must set
-% \graphicspath{{../../output/figures/}} (or the Overleaf equivalent) and load graphicx, booktabs.
+% "ANALYST:" marks something for the analyst to decide. Loaded by ../main.tex; figures come from ../figures/
+% and tables from ../tables/, both written by scripts/16_report_files.py.
 \section{The two models}
 
 Both models use the same seven predictors, which were selected by the analyst before the models were created (documentation/model\_plan.md). These predictors include the seven-day average share late ending two days before, share late two days before, average delay two days before, share cancelled two days before, scheduled departures, day of the week (compared to Monday), and month (compared to January).
@@ -9,7 +9,7 @@ Both models use the same seven predictors, which were selected by the analyst be
 Both models were fitted using the 58,456 airport-days that had a complete outcome and all seven predictors. A total of 78 airport-days were excluded. This included 13 airport-days without an outcome and 65 that were missing the seven-day average share late. % source: [13_share_late_fit]
 
 
-Model 1, share late: The first model predicts the percentage of late flights. It has an R-squared of 0.2018 and a root mean squared error of 0.1047, which is equal to 10.47 percentage points. % source: [13_share_late_fit]
+Model 1, share late: The first model predicts the percentage of late flights. It has an R-squared of 0.2018 and a root mean squared error of 0.1047, which is equal to 10.47 percentage points (Figures~\ref{fig:m1a} and~\ref{fig:m1b}). % source: [13_share_late_fit]; figure reference added
 Table~\ref{tab:est1}.
 \begin{table}[htbp]
   \centering
@@ -18,7 +18,7 @@ Table~\ref{tab:est1}.
   \label{tab:est1}
   \small
   \input{tables/13_share_late_estimates}
-  % built from output/tables/13_share_late_estimates.csv by scripts/16_report_tables.py
+  % built by scripts/16_report_files.py from output/tables/13_share_late_estimates.csv
 \end{table}
 \begin{figure}[htbp]
   \centering
@@ -35,7 +35,8 @@ Table~\ref{tab:est1}.
   \label{fig:m1b}
 \end{figure}
 
-Model 2, bad day (linear probability model): The second model predicts the likelihood of an airport having a bad day. It has an R-squared of 0.1073. The predicted probabilities range from -0.13 to 0.86. A total of 3,925 predictions (6.71\%) were below zero, while none were above one. The average predicted probability was equal to the actual percentage of bad days, which was 15.26\% (8,922 of 58,456). % source: [14_bad_day_fit]
+Model 2, bad day (linear probability model): The second model predicts the likelihood of an airport having a bad day. It has an R-squared of 0.1073. The predicted probabilities range from -0.13 to 0.86 (Figure~\ref{fig:m2}). % figure reference added
+ A total of 3,925 predictions (6.71\%) were below zero, while none were above one. The average predicted probability was equal to the actual percentage of bad days, which was 15.26\% (8,922 of 58,456). % source: [14_bad_day_fit]
 
 \begin{figure}[htbp]
   \centering
@@ -45,7 +46,7 @@ Model 2, bad day (linear probability model): The second model predicts the likel
   \label{fig:m2}
 \end{figure}
 
-Using a 0.5 cutoff, the model predicted that 595 airport-days would be bad days, and 369 of those predictions were correct. However, it missed 8,553 of the 8,922 actual bad days. % source: [14_bad_day_confusion]
+Using a 0.5 cutoff, the model predicted that 595 airport-days would be bad days, and 369 of those predictions were correct. However, it missed 8,553 of the 8,922 actual bad days (Table~\ref{tab:conf}). % source: [14_bad_day_confusion]; table reference added
 Table~\ref{tab:est2}.
 \begin{table}[htbp]
   \centering
@@ -54,7 +55,7 @@ Table~\ref{tab:est2}.
   \label{tab:conf}
   \small
   \input{tables/14_bad_day_confusion}
-  % built from output/tables/14_bad_day_confusion.csv by scripts/16_report_tables.py
+  % built by scripts/16_report_files.py from output/tables/14_bad_day_confusion.csv
 \end{table}
 \begin{table}[htbp]
   \centering
@@ -63,7 +64,7 @@ Table~\ref{tab:est2}.
   \label{tab:est2}
   \small
   \input{tables/14_bad_day_estimates}
-  % built from output/tables/14_bad_day_estimates.csv by scripts/16_report_tables.py
+  % built by scripts/16_report_files.py from output/tables/14_bad_day_estimates.csv
 \end{table}
 
 Interpretation (analyst's words): 
@@ -104,7 +105,7 @@ Slopes that came out opposite to the expectation (analyst's words):
   \item Each monthly coefficient compares that month to January while holding the delay history constant. October's historical delay average is much lower than January's (7-day average of 15.76\% vs. 21.07\%), but its share of late departures is relatively closer (16.94\% vs. 19.09\%), which helps explain why October's coefficient is positive.
 \end{enumerate}
 
-Three cases the manager would likely want to look at: % source: [15_case_predictions]
+Three cases the manager would likely want to look at (Table~\ref{tab:cases}): % source: [15_case_predictions]; table reference added
 None of the predictor values used in these examples fall outside the range of the data.
 
 \begin{itemize}
@@ -119,5 +120,5 @@ None of the predictor values used in these examples fall outside the range of th
   \label{tab:cases}
   \small
   \resizebox{\textwidth}{!}{\input{tables/15_case_predictions}}
-  % built from output/tables/15_case_predictions.csv by scripts/16_report_tables.py
+  % built by scripts/16_report_files.py from output/tables/15_case_predictions.csv
 \end{table}

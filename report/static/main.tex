@@ -1,0 +1,52 @@
+% Main file of the static report. Compile with pdfLaTeX and BibTeX (Overleaf default).
+% Sections: sections/00_summary.tex to 08_next_steps.tex (the analyst's text).
+% Tables in tables/ and figure copies in figures/ are written by scripts/16_report_files.py; do not edit them by hand.
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+% pdflscape (on Overleaf) turns the appendix pages for on-screen reading; lscape is the fallback when it is missing.
+\IfFileExists{pdflscape.sty}{\usepackage{pdflscape}}{\usepackage{lscape}}
+\usepackage[authoryear,round]{natbib}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figures/}}
+
+\title{BUAN 314 Final Project}
+\author{Caden Wessler}
+\date{}  % ANALYST: add the submission date here if you want one
+
+\begin{document}
+\maketitle
+
+\input{sections/00_summary}
+\input{sections/01_problem}
+\input{sections/02_data}
+\input{sections/03_preparation}
+\input{sections/04_exploration}
+\input{sections/05_models}
+\input{sections/06_findings}
+\input{sections/07_limitations}
+\input{sections/08_next_steps}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+\section{Codebook}\label{app:codebook}
+Table~\ref{tab:codebook}.  % ANALYST: add any introduction you want here
+\input{tables/appendix_codebook}
+
+\section{Wrangling log}\label{app:wrangling}
+Table~\ref{tab:wrangling}.  % ANALYST: add any introduction you want here
+\input{tables/appendix_wrangling_log}
+
+\section{Use of AI}\label{app:ai}
+% ANALYST: write your AI-use statement here. The full record of prompts is documentation/prompt_log.md.
+\textbf{[PLACEHOLDER: the author's AI-use statement, to be written by the author.]}
+
+\end{document}

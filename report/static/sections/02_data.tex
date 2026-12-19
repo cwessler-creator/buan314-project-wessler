@@ -1,11 +1,12 @@
 % 02_data.tex -- analyst's draft text, word for word (LaTeX escapes only: % -> \%, _ -> \_, quotes -> ``'').
 % Lines starting with % are comments: "source:" names the table each number comes from;
-% "ANALYST:" marks something for the analyst to decide. Figures load by file name: main.tex must set
-% \graphicspath{{../../output/figures/}} (or the Overleaf equivalent) and load graphicx, booktabs.
+% "ANALYST:" marks something for the analyst to decide. Loaded by ../main.tex; figures come from ../figures/
+% and tables from ../tables/, both written by scripts/16_report_files.py.
 \section{The data}
 
-The data for this project come from the Kaggle dataset ``Flight Status Prediction'' by Rob Mulla (version 4, license CC0: Public Domain). The dataset republishes information from the Bureau of Transportation Statistics Marketing Carrier On-Time Performance table % ANALYST: [cite] -- citation for the BTS table to add; no bibliography file yet
-. It contains five files named Combined\_Flights\_2018 to 2022, with a total of 29,193,782 flights from January 2018 through July 2022. Each file contains 62 columns. For this project, 10 columns were used: flight date, operating airline, flight number, origin airport, destination airport, scheduled departure time, arrival delay in minutes, the late-15-minutes indicator, cancelled status, and diverted status.
+The data for this project come from the Kaggle dataset ``Flight Status Prediction'' by Rob Mulla (version 4, license CC0: Public Domain)~\citep{mulla2022}. % citation added (data citation)
+ The dataset republishes information from the Bureau of Transportation Statistics Marketing Carrier On-Time Performance table~\citep{bts_ontime}. % [cite] filled from references.bib
+ It contains five files named Combined\_Flights\_2018 to 2022, with a total of 29,193,782 flights from January 2018 through July 2022. Each file contains 62 columns. For this project, 10 columns were used: flight date, operating airline, flight number, origin airport, destination airport, scheduled departure time, arrival delay in minutes, the late-15-minutes indicator, cancelled status, and diverted status.
 
 The study focuses on 2019 and June 2021 through July 2022. The year 2018 was excluded because the data were incomplete. From January through August 2018, the number of flights was only 46-72\% of the number recorded during the same months in 2019. 
 % CHECKED: 46-72% comes from output/tables/03_flights_per_month_2018_vs_2019.csv (scripts/03_audit_raw_data.py):

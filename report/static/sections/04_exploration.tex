@@ -1,7 +1,7 @@
 % 04_exploration.tex -- analyst's draft text, word for word (LaTeX escapes only: % -> \%, _ -> \_, quotes -> ``'').
 % Lines starting with % are comments: "source:" names the table each number comes from;
-% "ANALYST:" marks something for the analyst to decide. Figures load by file name: main.tex must set
-% \graphicspath{{../../output/figures/}} (or the Overleaf equivalent) and load graphicx, booktabs.
+% "ANALYST:" marks something for the analyst to decide. Loaded by ../main.tex; figures come from ../figures/
+% and tables from ../tables/, both written by scripts/16_report_files.py.
 \section{Exploring the data}
 
 \begin{figure}[htbp]
@@ -12,13 +12,12 @@
   \label{fig:q04}
 \end{figure}
 Figure~\ref{fig:q04}. Share late and average delay had a strong relationship with each other (r = 0.89, based on 58,521 airport-days). % source: [09_q04]
-Before looking at the results, the analyst expected that airport-days with a higher percentage of late flights would also have higher average arrival delays. 
+Before looking at the results, the analyst wrote:
 \begin{quote}
   % Pasted word for word from documentation/eda_plan.md, sub-question 4, "What I expect" (written before the analysis).
-  % ANALYST: that cell holds two sentences; both are quoted. Placed after the sentence beginning "Before looking at the results".
   ``I expect airport-days with a higher percentage of late flights to generally have higher average arrival delays as well. However, I do not think the relationship will be perfect because a few extremely delayed flights could increase the average delay without greatly changing the overall percentage of flights that are late.''
 \end{quote}
-In other words, airports with more late flights would generally have longer delays overall. The average arrival delay across the dataset was 5.91 minutes. Flights arrived early on average on 36.76\% of airport-days (21,512). % source: [09_q02]
+The average arrival delay across the dataset was 5.91 minutes. Flights arrived early on average on 36.76\% of airport-days (21,512). % source: [09_q02]
 
 
 \begin{figure}[htbp]
