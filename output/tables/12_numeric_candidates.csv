@@ -1,0 +1,12 @@
+Variable,Known at moment of prediction,Rows used (n),r with share_late,r squared,Mean on bad days,Bad days (n),Mean on other days,Other days (n),r with bad_day
+flights_scheduled,yes (published schedule),58521,0.1095,0.012,270.7101,8931,229.0723,49590,0.0683
+share_late_7d_lag2,yes,58456,0.3934,0.1548,0.2505,8922,0.1853,49534,0.3039
+share_late_lag2,yes,58510,0.3088,0.0953,0.2612,8929,0.1836,49581,0.2384
+mean_delay_lag2,yes,58510,0.2525,0.0638,12.274,8929,4.7374,49581,0.1942
+cancel_share_lag2,yes,58521,0.1174,0.0138,0.0328,8931,0.0193,49590,0.102
+mean_delay,no (same day),58521,0.8858,0.7847,27.9853,8931,1.9317,49590,0.6708
+cancel_share,no (same day),58521,0.4323,0.1869,0.0562,8931,0.015,49590,0.3255
+n_late,no (same day; numerator of share_late),58521,0.5395,0.2911,105.8958,8931,36.4017,49590,0.4162
+flights_cancelled,no (same day),58521,0.3757,0.1412,15.9102,8931,2.9763,49590,0.2748
+flights_diverted,no (same day),58521,0.1989,0.0396,0.9651,8931,0.5271,49590,0.1418
+flights_with_result,no (same day),58521,0.0812,0.0066,253.8348,8931,225.5689,49590,0.0473

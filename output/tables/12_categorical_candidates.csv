@@ -1,0 +1,5 @@
+Variable,Groups,Rows used (n),Highest share late,Lowest share late,Gap (points),"Eta squared, share_late",Highest bad-day rate,Lowest bad-day rate,"Eta squared, bad_day"
+day_of_week,7,58521,"5: 21.47% (n = 8,362)","2: 17.37% (n = 8,433)",4.1,0.0175,"4: 18.0% (1,504 of 8,360)","2: 11.4% (959 of 8,433)",0.0048
+month,12,58521,"6: 23.49% (n = 6,660)","9: 13.39% (n = 4,435)",10.1,0.062,"6: 22.1% (1,469 of 6,660)","9: 4.1% (180 of 4,435)",0.0239
+origin,74,58521,EWR: 28.51% (n = 791),HNL: 13.39% (n = 791),15.12,0.0688,EWR: 41.5% (328 of 791),HNL: 2.8% (22 of 791),0.0511
+period,2,58521,"June 2021-July 2022: 20.65% (n = 31,516)","2019: 18.29% (n = 27,005)",2.35,0.01,"June 2021-July 2022: 17.7% (5,591 of 31,516)","2019: 12.4% (3,340 of 27,005)",0.0055

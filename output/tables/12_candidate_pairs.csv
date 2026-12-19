@@ -1,0 +1,11 @@
+Variable 1,Variable 2,r,Rows used (n),Above 0.8
+flights_scheduled,share_late_7d_lag2,0.1446,58467,no
+flights_scheduled,share_late_lag2,0.088,58521,no
+flights_scheduled,mean_delay_lag2,0.0462,58521,no
+flights_scheduled,cancel_share_lag2,-0.0113,58534,no
+share_late_7d_lag2,share_late_lag2,0.6133,58467,no
+share_late_7d_lag2,mean_delay_lag2,0.5087,58467,no
+share_late_7d_lag2,cancel_share_lag2,0.2731,58467,no
+share_late_lag2,mean_delay_lag2,0.8858,58521,yes
+share_late_lag2,cancel_share_lag2,0.4325,58521,no
+mean_delay_lag2,cancel_share_lag2,0.4974,58521,no
