@@ -1,0 +1,79 @@
+step,measure,value
+0,flights in the step 04 file,29193775.0
+17,calendar days in the period,791.0
+17,flights in the period,16291198.0
+17,flights in 2018,5689505.0
+17,flights January 2020 to May 2021,7213072.0
+17,flights September-December 2018,2596013.0
+18,origin airports with flights in the period,386.0
+18,cutoff 25: airports,114.0
+18,cutoff 25: flights kept,14919290.0
+18,cutoff 25: flights in period left out,1371908.0
+18,cutoff 25: airport-days,90171.0
+18,cutoff 50: airports,74.0
+18,cutoff 50: flights kept,13779246.0
+18,cutoff 50: flights in period left out,2511952.0
+18,cutoff 50: airport-days,58534.0
+18,cutoff 100: airports,49.0
+18,cutoff 100: flights kept,12444063.0
+18,cutoff 100: flights in period left out,3847135.0
+18,cutoff 100: airport-days,38759.0
+18,cutoff 50 judged on 2019 alone: airports,81.0
+0,flights in scope,13779246.0
+5,"blank arrival result, all years",846177.0
+5,blank arrival result in scope: cancelled,291524.0
+5,blank arrival result in scope: diverted,34758.0
+6,"operated flight with blank result, all years",569.0
+6,"operated flight with blank result, in scope",1.0
+7,"marked both cancelled and diverted, all years",2.0
+7,"marked both cancelled and diverted, in scope",0.0
+8,"ArrDelay below -120 (over 2 hours early), all years",77.0
+8,"ArrDelay below -120 (over 2 hours early), in scope",0.0
+9,"ArrDelay above 1440 (over 1 day late), all years",882.0
+9,"ArrDelay above 1440 (over 1 day late), in scope",376.0
+4,"rows of a flight listed at two or more scheduled times, all years",8.0
+4,  of those in scope,0.0
+10,"ArrDelay disagrees with ArrTime minus CRSArrTime, all years",107.0
+10,"ArrDelay disagrees with ArrTime minus CRSArrTime, in scope",61.0
+12,"airport-days, all years and airports",580726.0
+18,large-airport calendar days in the period with no flights,0.0
+13,airport-days in scope,58534.0
+13,airport-days with no arrival result,13.0
+13,airport-days with 1 to 9 results,11.0
+13,airport-days with 1 to 4 results,4.0
+13,airport-days with a target,58521.0
+14,flights in scope with an arrival delay,13452963.0
+14,  of those arriving early (ArrDelay below 0),8291152.0
+14,"average ArrDelay, early as negative (minutes)",6.33
+14,"average ArrDelay, early set to 0 (minutes)",14.66
+14,airport-days with mean_delay above 60,482.0
+15,bad days at cutoff 0.25,14480.0
+15,"bad days at cutoff 0.25, percent of 58,521",24.7
+15,bad days at cutoff 0.30,8931.0
+15,"bad days at cutoff 0.30, percent of 58,521",15.3
+15,bad days at cutoff 0.35,5556.0
+15,"bad days at cutoff 0.35, percent of 58,521",9.5
+15,airport-days exactly at 0.30,76.0
+16,"blank among airport-days with a target: 7-day average, all 7 days required",65.0
+16,"blank among airport-days with a target: 7-day average, at least 5 days",6.0
+16,"blank among airport-days with a target: 7-day average, any day",0.0
+16,blank among airport-days with a target: share late 2 days before,11.0
+16,blank among airport-days with a target: average delay 2 days before,11.0
+16,blank among airport-days with a target: cancellation share 2 days before,0.0
+16,blank in any history measure (7 days required),65.0
+16,airport-days complete for modelling (7 days required),58456.0
+20,"airport-days with a target, month 1",4585.0
+20,"airport-days with a target, month 2",4143.0
+20,"airport-days with a target, month 3",4588.0
+20,"airport-days with a target, month 4",4440.0
+20,"airport-days with a target, month 5",4588.0
+20,"airport-days with a target, month 6",6660.0
+20,"airport-days with a target, month 7",6881.0
+20,"airport-days with a target, month 8",4585.0
+20,"airport-days with a target, month 9",4435.0
+20,"airport-days with a target, month 10",4588.0
+20,"airport-days with a target, month 11",4440.0
+20,"airport-days with a target, month 12",4588.0
+21,"cancelled or diverted flights in scope (counted in scheduled, not in operated)",326282.0
+2,"ArrDel15 values not blank, all years",28347598.0
+2,FlightDate values with a time other than midnight,0.0
