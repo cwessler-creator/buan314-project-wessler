@@ -15,6 +15,12 @@
 \usepackage{url}
 \usepackage[hidelinks]{hyperref}
 \graphicspath{{figures/}}
+% Float placement: lets figures and tables share pages with text instead of leaving half-empty pages
+% (the analyst's choice, 2026-12-19, to shorten the body; nothing is resized).
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.8}
 
 \title{BUAN 314 Final Project}
 \author{Caden Wessler}
@@ -44,6 +50,29 @@ Table~\ref{tab:codebook}.  % ANALYST: add any introduction you want here
 \section{Wrangling log}\label{app:wrangling}
 Table~\ref{tab:wrangling}.  % ANALYST: add any introduction you want here
 \input{tables/appendix_wrangling_log}
+
+\section{Model estimates}\label{app:models}
+% Moved here from sections/05_models.tex (the analyst's choice, 2026-12-19); the text there still refers to both tables.
+Tables~\ref{tab:est1} and~\ref{tab:est2}.  % ANALYST: add any introduction you want here
+\begin{table}[htbp]
+  \centering
+  % caption: the analyst's wording (2026-12-19)
+  \caption{Model 1: estimated slopes for share late (58,456 airport-days; baselines Monday and January).}
+  \label{tab:est1}
+  \small
+  \input{tables/13_share_late_estimates}
+  % built by scripts/16_report_files.py from output/tables/13_share_late_estimates.csv
+\end{table}
+\begin{table}[htbp]
+  \centering
+  % caption: the analyst's wording (2026-12-19)
+  \caption{Model 2: estimated slopes for the probability of a bad day (58,456 airport-days; baselines Monday and January).}
+  \label{tab:est2}
+  \small
+  \input{tables/14_bad_day_estimates}
+  % built by scripts/16_report_files.py from output/tables/14_bad_day_estimates.csv
+\end{table}
+\clearpage
 
 \section{Use of AI}\label{app:ai}
 % ANALYST: write your AI-use statement here. The full record of prompts is documentation/prompt_log.md.

@@ -11,15 +11,7 @@ Both models were fitted using the 58,456 airport-days that had a complete outcom
 
 Model 1, share late: The first model predicts the percentage of late flights. It has an R-squared of 0.2018 and a root mean squared error of 0.1047, which is equal to 10.47 percentage points (Figures~\ref{fig:m1a} and~\ref{fig:m1b}). % source: [13_share_late_fit]; figure reference added
 Table~\ref{tab:est1}.
-\begin{table}[htbp]
-  \centering
-  % caption: the analyst's wording (2026-12-19)
-  \caption{Model 1: estimated slopes for share late (58,456 airport-days; baselines Monday and January).}
-  \label{tab:est1}
-  \small
-  \input{tables/13_share_late_estimates}
-  % built by scripts/16_report_files.py from output/tables/13_share_late_estimates.csv
-\end{table}
+% Table tab:est1 moved to the appendix (main.tex, Model estimates) on the analyst's choice, 2026-12-19, to shorten the body.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{fig_m1_predicted_vs_actual}
@@ -57,15 +49,7 @@ Table~\ref{tab:est2}.
   \input{tables/14_bad_day_confusion}
   % built by scripts/16_report_files.py from output/tables/14_bad_day_confusion.csv
 \end{table}
-\begin{table}[htbp]
-  \centering
-  % caption: the analyst's wording (2026-12-19)
-  \caption{Model 2: estimated slopes for the probability of a bad day (58,456 airport-days; baselines Monday and January).}
-  \label{tab:est2}
-  \small
-  \input{tables/14_bad_day_estimates}
-  % built by scripts/16_report_files.py from output/tables/14_bad_day_estimates.csv
-\end{table}
+% Table tab:est2 moved to the appendix (main.tex, Model estimates) on the analyst's choice, 2026-12-19, to shorten the body.
 
 Interpretation (analyst's words): 
 
