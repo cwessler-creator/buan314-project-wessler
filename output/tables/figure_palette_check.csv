@@ -1,0 +1,26 @@
+variable,category_1,category_2,vision,delta_e_2000,passes
+period,2019,June 2021-July 2022,normal,49.6,yes
+period,2019,June 2021-July 2022,protanopia,50.0,yes
+period,2019,June 2021-July 2022,deuteranopia,56.6,yes
+period,2019,June 2021-July 2022,tritanopia,65.7,yes
+period,2019,June 2021-July 2022,grayscale,8.2,yes
+bad_day,Yes: 30% or more late,No,normal,49.1,yes
+bad_day,Yes: 30% or more late,No,protanopia,50.2,yes
+bad_day,Yes: 30% or more late,No,deuteranopia,38.7,yes
+bad_day,Yes: 30% or more late,No,tritanopia,49.1,yes
+bad_day,Yes: 30% or more late,No,grayscale,42.4,yes
+thirds,Fewest,Middle,normal,46.2,yes
+thirds,Fewest,Middle,protanopia,46.3,yes
+thirds,Fewest,Middle,deuteranopia,45.8,yes
+thirds,Fewest,Middle,tritanopia,25.5,yes
+thirds,Fewest,Middle,grayscale,24.2,yes
+thirds,Fewest,Most,normal,63.8,yes
+thirds,Fewest,Most,protanopia,64.2,yes
+thirds,Fewest,Most,deuteranopia,63.4,yes
+thirds,Fewest,Most,tritanopia,54.9,yes
+thirds,Fewest,Most,grayscale,53.7,yes
+thirds,Middle,Most,normal,22.3,yes
+thirds,Middle,Most,protanopia,23.0,yes
+thirds,Middle,Most,deuteranopia,20.9,yes
+thirds,Middle,Most,tritanopia,22.1,yes
+thirds,Middle,Most,grayscale,21.2,yes

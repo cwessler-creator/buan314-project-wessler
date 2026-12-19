@@ -1,0 +1,23 @@
+{
+  "colors": {
+    "period": {
+      "2019": "#0072B2",
+      "June 2021-July 2022": "#D55E00"
+    },
+    "bad_day": {
+      "Yes: 30% or more late": "#882255",
+      "No": "#BBBBBB"
+    },
+    "thirds": {
+      "Fewest": "#88CCEE",
+      "Middle": "#228833",
+      "Most": "#114411"
+    }
+  },
+  "neutral": {
+    "text": "#222222",
+    "grid": "#E5E5E5",
+    "edge": "#444444",
+    "background": "#FFFFFF"
+  }
+}
