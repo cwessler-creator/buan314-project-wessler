@@ -63,7 +63,10 @@ def show(table, name):
 
 def fig_q04(t):
     """Hexbin scatter: share late (x) against average delay (y) for every airport-day; color = number of
-    airport-days in each hexagon (log scale); black line = mean average delay within 10-point bands of share late."""
+    airport-days in each hexagon (log scale, pale = few, dark = many); black line = mean delay within 10-point bands
+    of share late (dotted grey where a band has fewer than 30 airport-days); dashed box = the corner holding most days."""
+    from matplotlib.colors import LinearSegmentedColormap
+    from matplotlib.patches import Rectangle
     x, y = 100 * t.share_late, t.mean_delay
     r = t.share_late.corr(t.mean_delay)
     bands = np.minimum(np.floor(t.share_late * 10), 10).astype(int)  # 0 = 0 to under 10%, ..., 10 = exactly 100%
@@ -72,15 +75,32 @@ def fig_q04(t):
                         "airport_days": g.size().values, "mean_delay_min": g.mean().round(2).values,
                         "median_delay_min": g.median().round(2).values})
     show(tab, "fig_q04")
+    box = (0, 50, -30, 60)  # share late 0-50%, average delay -30 to 60 minutes
+    inside = int(((x <= box[1]) & y.between(box[2], box[3])).sum())
     print(f"All airport-days: n = {len(t):,}, r = {r:.4f}; share late {x.min():.1f}-{x.max():.1f}%, "
-          f"average delay {y.min():.2f} to {y.max():.2f} min")
+          f"average delay {y.min():.2f} to {y.max():.2f} min; inside the box: {inside:,} ({100 * inside / len(t):.1f}%)")
+    # pale grey for few airport-days to dark navy for many: lightness falls steadily, so it reads without color vision
+    cmap = LinearSegmentedColormap.from_list("count", ["#E6E6E6", "#9AA3AE", "#4B5D73", "#00204C"])
     fig, ax = plt.subplots(figsize=(REPORT_WIDTH, 5.4))
-    hb = ax.hexbin(x, y, gridsize=(45, 30), bins="log", mincnt=1, cmap="cividis_r", linewidths=0.2, edgecolors="white")
+    hb = ax.hexbin(x, y, gridsize=(45, 30), bins="log", mincnt=1, cmap=cmap, linewidths=0.2, edgecolors="white")
     mids = np.array([10 * b + 5 if b < 10 else 100 for b in g.size().index])
-    ax.plot(mids, g.mean().values, color="black", linewidth=1.4, marker="o", markersize=3.5, zorder=3,
-            label="Mean average delay in each 10-point band of share late")
+    means, ns = g.mean().values, g.size().values
+    ok = ns >= 30
+    last_ok = np.where(ok)[0].max()
+    ax.plot(mids[: last_ok + 1], means[: last_ok + 1], color="black", linewidth=1.4, marker="o", markersize=3.5, zorder=3,
+            label="Mean delay, by 10-point band of share late")
+    ax.plot(mids[last_ok:], means[last_ok:], color="#777777", linewidth=1.2, linestyle=":", zorder=3)
+    ax.scatter(mids[~ok], means[~ok], s=14, color="#777777", zorder=3, label="Band with fewer than 30 airport-days")
+    for xm, m, n in zip(mids[~ok], means[~ok], ns[~ok]):
+        ax.annotate(f"n = {n}", (xm, m), xytext=(0, 7), textcoords="offset points", ha="center", fontsize=7.5,
+                    color="#555555", path_effects=[patheffects.withStroke(linewidth=3, foreground="white")])
+    ax.add_patch(Rectangle((box[0], box[2]), box[1] - box[0], box[3] - box[2], fill=False, edgecolor=NEUTRAL["edge"],
+                           linestyle="--", linewidth=1, zorder=4))
+    ax.text(box[0] + 0.5, box[3] + 3, f"Dashed box: {inside:,} of {len(t):,} airport-days ({100 * inside / len(t):.0f}%)",
+            ha="left", va="bottom", fontsize=8, fontweight="bold", color=NEUTRAL["text"],
+            path_effects=[patheffects.withStroke(linewidth=3, foreground="white")])
     ax.axhline(0, color=NEUTRAL["edge"], linewidth=0.8, zorder=2)
-    ax.text(0.98, 0.04, f"r = {r:.2f} (n = {len(t):,} airport-days)", transform=ax.transAxes, ha="right", va="bottom",
+    ax.text(0.02, 0.83, f"r = {r:.2f} (n = {len(t):,} airport-days)", transform=ax.transAxes, ha="left", va="top",
             fontsize=9, fontweight="bold", color=NEUTRAL["text"],
             path_effects=[patheffects.withStroke(linewidth=3, foreground="white")])
     ax.xaxis.set_major_locator(MultipleLocator(10))
@@ -92,15 +112,15 @@ def fig_q04(t):
     cb = fig.colorbar(hb, ax=ax, fraction=0.04, pad=0.02)
     cb.set_ticks([1, 10, 100, 1000], labels=["1", "10", "100", "1,000"])
     cb.minorticks_off()
-    cb.set_label("Airport-days in each hexagon (log scale)", fontsize=8)
+    cb.set_label("Airport-days in each hexagon\n(each step up is 10 times as many)", fontsize=8)
     cb.ax.tick_params(labelsize=7.5)
     cb.outline.set_visible(False)
-    title(fig, "There was a strong positive relationship between the percentage of flights arriving late and the average "
-               "arrival delay (r = 0.89).")
-    fig.tight_layout(rect=(0, 0.07, 1, 1))
+    title(fig, "There was a strong positive relationship between the percentage of operated departures arriving 15+ minutes "
+               "late and the average arrival delay (r = 0.89).")
+    fig.tight_layout(rect=(0, 0.09, 1, 1))
     caption(fig, f"Rows: {len(t):,} airport-days with an outcome (of 58,534), each one point in a hexagon; every airport-day is "
-                 "shown. Pearson r. Band means use the bands in output/tables/09_q04; the 23 airport-days at 90 to under 100% "
-                 "and the 5 at exactly 100% are fewer than 30 rows each.")
+                 "shown. Pearson r. Band means use the bands in output/tables/09_q04; the last two bands (90 to under 100% "
+                 "and exactly 100%) have fewer than 30 airport-days each and are drawn dotted.")
     save_figure(fig, "fig_q04_share_late_vs_mean_delay")
 
 
