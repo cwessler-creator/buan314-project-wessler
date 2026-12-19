@@ -1,0 +1,15 @@
+FlightDate,Operating_Airline,Flight_Number_Operating_Airline,Origin,Dest,CRSDepTime,ArrDelay,ArrDel15,Cancelled,Diverted,row_in_step02_file,decision
+2018-01-05,DL,45,JFK,ATL,1540,140.0,1.0,False,False,290696,kept
+2018-01-05,DL,45,JFK,ATL,1540,,,True,False,290695,removed
+2018-03-31,F9,1772,GRR,MCO,1325,659.0,1.0,False,False,2709974,kept
+2018-03-31,F9,1772,GRR,MCO,1325,,,True,False,2710074,removed
+2018-04-03,F9,547,DCA,DEN,1800,319.0,1.0,False,False,3297324,kept
+2018-04-03,F9,547,DCA,DEN,1800,,,True,False,3297433,removed
+2018-06-01,YV,6193,IAD,IND,1715,,,True,False,4006142,kept
+2018-06-01,YV,6193,IAD,IND,1715,,,True,False,4006143,removed
+2018-06-21,YX,3624,DEN,XNA,2007,4.0,0.0,False,False,3946298,kept
+2018-06-21,YX,3624,DEN,XNA,2007,941.0,1.0,False,False,3946299,removed
+2018-07-22,F9,1148,LAS,IAD,2055,232.0,1.0,False,False,4541147,kept
+2018-07-22,F9,1148,LAS,IAD,2055,,,True,False,4541093,removed
+2018-09-23,OO,5141,ORD,CMX,1017,1483.0,1.0,False,False,5244955,kept
+2018-09-23,OO,5141,ORD,CMX,1017,,,False,True,5244954,removed
