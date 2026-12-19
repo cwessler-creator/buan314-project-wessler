@@ -1,0 +1,16 @@
+Case,Predictor,Case value,Smallest in data,Largest in data,Percentile in data (share of rows at or below),Rows,Outside range
+Busiest hub after a rough week,share_late_7d_lag2,0.3,0.03910920603623857,0.7108151521916746,90.37,58456,no
+Busiest hub after a rough week,share_late_lag2,0.35,0.0,1.0,90.56,58456,no
+Busiest hub after a rough week,mean_delay_lag2,22.0,-25.75,290.90909090909093,90.62,58456,no
+Busiest hub after a rough week,cancel_share_lag2,0.05,0.0,0.996,89.58,58456,no
+Busiest hub after a rough week,flights_scheduled,980.0,23.0,1268.0,98.81,58456,no
+Typical mid-size airport,share_late_7d_lag2,0.18,0.03910920603623857,0.7108151521916746,48.87,58456,no
+Typical mid-size airport,share_late_lag2,0.17,0.0,1.0,50.29,58456,no
+Typical mid-size airport,mean_delay_lag2,3.0,-25.75,290.90909090909093,50.29,58456,no
+Typical mid-size airport,cancel_share_lag2,0.01,0.0,0.996,53.08,58456,no
+Typical mid-size airport,flights_scheduled,236.0,23.0,1268.0,65.61,58456,no
+Large airport two days after a storm,share_late_7d_lag2,0.43,0.03910920603623857,0.7108151521916746,98.91,58456,no
+Large airport two days after a storm,share_late_lag2,0.6,0.0,1.0,98.98,58456,no
+Large airport two days after a storm,mean_delay_lag2,56.0,-25.75,290.90909090909093,98.98,58456,no
+Large airport two days after a storm,cancel_share_lag2,0.2,0.0,0.996,99.1,58456,no
+Large airport two days after a storm,flights_scheduled,430.0,23.0,1268.0,83.74,58456,no
