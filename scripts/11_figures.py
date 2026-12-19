@@ -1,0 +1,190 @@
+"""Step 11: the report figures, one per sub-question of documentation/eda_plan.md.
+
+Draws from data/processed/airport_days.parquet only, loads the project style (scripts/figure_style.py,
+6.5-inch report size) and takes axis labels and units from documentation/codebook.md. Each figure is saved
+as PNG and PDF in output/figures, named fig_qNN_* after its sub-question, and its summary table is printed.
+Titles are the analyst's finding sentences.
+
+Run from the project folder:  python3 scripts/11_figures.py
+"""
+import re
+import sys
+import textwrap
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from matplotlib.ticker import MultipleLocator, PercentFormatter
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from figure_style import COLORS, NEUTRAL, REPORT_WIDTH, apply_style, save_figure  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / "data" / "processed" / "airport_days.parquet"
+CODEBOOK = ROOT / "documentation" / "codebook.md"
+SOURCE = ("Source: U.S. DOT Bureau of Transportation Statistics, Marketing Carrier On-Time Performance, via Kaggle "
+          "\"Flight Status Prediction\" (R. Mulla, version 4); processed file data/processed/airport_days.parquet.")
+DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+
+def codebook():
+    out = {}
+    for line in CODEBOOK.read_text().splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) == 11 and re.fullmatch(r"[a-z0-9_]+", cells[0]):
+            out[cells[0]] = {"label": cells[1], "units": cells[3]}
+    return out
+
+
+CB = codebook()
+# share_late is stored as a proportion; the codebook says "x 100 for percent", so figures show percent
+SHARE_AXIS = "Share of operated departures arriving 15+ minutes late (%)"
+DELAY_AXIS = "Average arrival delay (minutes; early arrivals negative)"
+assert CB["share_late"]["label"].startswith("Share of operated departures arriving 15+ minutes late")
+assert CB["mean_delay"]["label"].startswith("Average arrival delay") and CB["mean_delay"]["units"] == "minutes"
+
+
+def title(fig, text, width=66):
+    fig.suptitle("\n".join(textwrap.wrap(text, width)), x=0.01, ha="left", fontweight="bold")
+
+
+def caption(fig, rows_text):
+    fig.text(0.01, 0.005, "\n".join(textwrap.wrap(f"{SOURCE} {rows_text}", 125)), ha="left", va="bottom", fontsize=6.5, color="#555555")
+
+
+def show(table, name):
+    print(f"\n=== summary table behind {name} ===")
+    with pd.option_context("display.width", 200, "display.max_rows", 100):
+        print(table.to_string(index=False))
+
+
+def fig_q05(t):
+    g = t.groupby("origin", observed=True).share_late
+    tab = pd.DataFrame({"origin": g.mean().index.astype(str), "airport_days": g.size().values,
+                        "mean_share_late": g.mean().values}).sort_values("mean_share_late", ascending=False).reset_index(drop=True)
+    tab.insert(0, "rank", range(1, len(tab) + 1))
+    show(tab.assign(mean_share_late_pct=(100 * tab.mean_share_late).round(2)).drop(columns="mean_share_late"), "fig_q05")
+    fig, ax = plt.subplots(figsize=(REPORT_WIDTH, 10.5))
+    y = np.arange(len(tab))[::-1]
+    ax.hlines(y, 0, 100 * tab.mean_share_late, color=NEUTRAL["grid"], linewidth=1, zorder=1)
+    ax.scatter(100 * tab.mean_share_late, y, s=22, color="#444444", zorder=2)
+    for i in (0, len(tab) - 1):  # the comparison to see first: highest and lowest
+        ax.scatter(100 * tab.mean_share_late[i], y[i], s=70, facecolor="white", edgecolor="black", linewidth=1.6, zorder=3)
+        ax.annotate(f"{tab.origin[i]}: {100 * tab.mean_share_late[i]:.1f}% (n = {tab.airport_days[i]})",
+                    (100 * tab.mean_share_late[i], y[i]), xytext=(8, 0), textcoords="offset points", va="center",
+                    fontsize=9, fontweight="bold")
+    ax.set_yticks(y, tab.origin, fontsize=6.5)
+    ax.set_ylim(-1, len(tab))
+    ax.set_xlim(10, 32)
+    ax.xaxis.set_major_locator(MultipleLocator(2))
+    ax.xaxis.set_major_formatter(PercentFormatter(decimals=0))
+    ax.set_xlabel(f"Mean {SHARE_AXIS[0].lower() + SHARE_AXIS[1:]}")
+    ax.set_ylabel(f"{CB['origin']['label']} (ranked)")
+    ax.grid(axis="y", visible=False)
+    title(fig, "EWR had the highest share of late departures of 74 large airports and HNL the lowest (28.5% against "
+               "13.4% of operated departures arriving 15+ minutes late, 791 airport-days each).", 70)
+    fig.tight_layout(rect=(0, 0.035, 1, 1))
+    caption(fig, f"Rows: {len(t):,} airport-days with an outcome (of 58,534); each airport-day counts once in its "
+                 f"airport's mean; {tab.airport_days.min()}-{tab.airport_days.max()} airport-days per airport.")
+    save_figure(fig, "fig_q05_airports_share_late")
+    return tab
+
+
+def two_panel(t, key, labels, highlight, name, finding, xlabel):
+    g = t.groupby(key)
+    tab = pd.DataFrame({key: g.size().index, "airport_days": g.size().values,
+                        "mean_share_late_pct": (100 * g.share_late.mean()).round(2).values,
+                        "mean_delay_min": g.mean_delay.mean().round(2).values})
+    tab.insert(1, "label", [labels[k - 1] for k in tab[key]])
+    show(tab, name)
+    fig, axes = plt.subplots(2, 1, figsize=(REPORT_WIDTH, 6.2), sharex=True)
+    x = np.arange(len(tab))
+    for ax, col, ylab in [(axes[0], "mean_share_late_pct", "Mean share late (%)"), (axes[1], "mean_delay_min", "Mean delay (min)")]:
+        v = tab[col].values
+        ax.vlines(x, min(0, v.min()), v, color=NEUTRAL["grid"], linewidth=1.2, zorder=1)
+        ax.scatter(x, v, s=36, color="#444444", zorder=2)
+        for k in highlight:  # the comparison to see first
+            i = list(tab[key]).index(k)
+            ax.scatter(x[i], v[i], s=90, facecolor="white", edgecolor="black", linewidth=1.6, zorder=3)
+            ax.annotate(f"{v[i]:.1f}%" if "pct" in col else f"{v[i]:.2f} min", (x[i], v[i]), xytext=(0, 9), textcoords="offset points",
+                        ha="center", fontsize=9, fontweight="bold")
+        ax.set_ylabel(ylab)
+        ax.grid(axis="x", visible=False)
+        ax.set_ylim(min(0, v.min()) - 0.5 if v.min() < 0 else 0, v.max() * 1.18)
+        if v.min() < 0:
+            ax.axhline(0, color=NEUTRAL["edge"], linewidth=0.8)
+    axes[0].set_title(SHARE_AXIS, fontsize=9.5)
+    axes[1].set_title(DELAY_AXIS, fontsize=9.5)
+    axes[1].set_xticks(x, tab.label)
+    axes[1].set_xlabel(xlabel)
+    title(fig, finding)
+    fig.tight_layout(rect=(0, 0.075, 1, 1))
+    caption(fig, f"Rows: {len(t):,} airport-days with an outcome (of 58,534); "
+                 f"{tab.airport_days.min():,}-{tab.airport_days.max():,} airport-days per {xlabel.split(' (')[0].lower()}; "
+                 "each airport-day counts once." + (" June and July cover three years, the other months two." if key == "month" else ""))
+    save_figure(fig, name)
+    return tab
+
+
+def fig_q09(t):
+    g = t.groupby("year_month")
+    tab = pd.DataFrame({"year_month": g.size().index, "year": g.year.first().values, "airport_days": g.size().values,
+                        "mean_share_late_pct": (100 * g.share_late.mean()).round(2).values})
+    tab["period"] = np.where(tab.year == 2019, "2019", "June 2021-July 2022")
+    show(tab, "fig_q09")
+    per = t.assign(period=np.where(t.year == 2019, "2019", "June 2021-July 2022")).groupby("period").share_late.agg(["size", "mean"])
+    show(per.reset_index().assign(mean=lambda d: (100 * d["mean"]).round(2)).rename(columns={"size": "airport_days", "mean": "mean_share_late_pct"}),
+         "fig_q09 (period means)")
+    fig, ax = plt.subplots(figsize=(REPORT_WIDTH, 4.3))
+    pos = np.r_[np.arange(12), np.arange(13, 27)]  # one empty slot marks the break between Dec 2019 and Jun 2021
+    for period, color in COLORS["period"].items():
+        m = (tab.period == period).values
+        ax.plot(pos[m], tab.mean_share_late_pct[m], color=color, marker="o", markersize=4.5, linewidth=2, label=f"{period} (n = {int(per.loc[period, 'size']):,})")
+        ax.hlines(100 * per.loc[period, "mean"], pos[m].min(), pos[m].max(), color=color, linestyle="--", linewidth=1)
+        ax.text(pos[m].max() + 0.3, 100 * per.loc[period, "mean"], f"mean {100 * per.loc[period, 'mean']:.1f}%", color=color, fontsize=8, va="center")
+    ax.axvline(12, color=NEUTRAL["edge"], linestyle=":", linewidth=1)
+    ax.set_ylim(10.5, 28)
+    ax.text(12, 27.8, "break:\n2020-May 2021\nnot in data", ha="center", va="top", fontsize=7, color="#555555",
+            bbox={"facecolor": "white", "edgecolor": "none", "pad": 1})
+    for i in (tab.mean_share_late_pct.idxmax(), tab.mean_share_late_pct.idxmin()):
+        ax.annotate(f"{tab.year_month[i]}: {tab.mean_share_late_pct[i]:.1f}%\n(n = {tab.airport_days[i]:,})", (pos[i], tab.mean_share_late_pct[i]),
+                    xytext=(8, 2) if i == tab.mean_share_late_pct.idxmax() else (-8, -2), textcoords="offset points",
+                    ha="left" if i == tab.mean_share_late_pct.idxmax() else "right", va="bottom" if i == tab.mean_share_late_pct.idxmax() else "center", fontsize=7.5)
+    ticks = [i for i in range(len(tab)) if tab.year_month[i] in ("2019-01", "2019-04", "2019-07", "2019-10", "2021-06", "2021-10", "2022-01", "2022-04", "2022-07")]
+    ax.set_xticks(pos[ticks], [f"{MONTHS[int(tab.year_month[i][5:]) - 1]}\n{tab.year_month[i][:4]}" for i in ticks], fontsize=8)
+    ax.set_xlim(-0.8, 29.5)
+    ax.yaxis.set_major_locator(MultipleLocator(2))
+    ax.yaxis.set_major_formatter(PercentFormatter(decimals=0))
+    ax.set_ylabel("Mean share late (%)")
+    ax.set_xlabel(CB["year_month"]["label"])
+    ax.grid(axis="x", visible=False)
+    ax.legend(title=None, loc="lower right", fontsize=8)
+    title(fig, "The share of late departures was higher in June 2021-July 2022 (20.6%, 31,516 airport-days) than in 2019 (18.3%, "
+               "27,005); the highest month was July 2021 (24.0%, 2,294) and the lowest September 2019 (13.2%, 2,216).")
+    fig.tight_layout(rect=(0, 0.1, 1, 1))
+    caption(fig, f"Rows: {len(t):,} airport-days with an outcome (of 58,534); {tab.airport_days.min():,}-{tab.airport_days.max():,} per month. "
+                 f"y-axis: {SHARE_AXIS}. Dashed lines: period means.")
+    save_figure(fig, "fig_q09_share_late_by_year_month")
+
+
+def main():
+    apply_style("report")
+    plt.rcParams["savefig.bbox"] = "standard"  # keep the saved width at exactly 6.5 inches
+    d = pd.read_parquet(DATA)
+    t = d[d.share_late.notna()].copy()
+    t["share_late"], t["mean_delay"] = t.share_late.astype(float), t.mean_delay.astype(float)
+    fig_q05(t)
+    two_panel(t, "day_of_week", DAYS, [5, 2], "fig_q07_day_of_week",
+              "Fridays had the highest share of late departures (21.5%, 8,362 airport-days) and Tuesdays the lowest (17.4%, 8,433); "
+              "average delay was also lowest on Tuesdays (3.37 minutes) and highest on Thursdays (7.78 minutes, 8,360).",
+              f"{CB['day_of_week']['label']}")
+    two_panel(t, "month", MONTHS, [6, 9], "fig_q08_month",
+              "June had the highest share of late departures (23.5%, 6,660 airport-days) and September the lowest (13.4%, 4,435); "
+              "average delay ran from 10.57 minutes in June to -0.09 minutes in September.", f"{CB['month']['label']}")
+    fig_q09(t)
+
+
+if __name__ == "__main__":
+    main()

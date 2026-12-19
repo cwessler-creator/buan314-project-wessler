@@ -46,15 +46,26 @@ NEUTRAL = {"text": "#222222", "grid": "#E5E5E5", "edge": "#444444", "background"
 MIN_DELTA_E = 15  # smallest CIEDE2000 color difference allowed between categories of one variable
 
 
-def apply_style():
-    """White background, light gridlines, slide-sized text."""
+REPORT_WIDTH = 6.5  # inches: the text width of the LaTeX report
+SIZES = {
+    # slide: figures drawn at 10 inches wide for slides
+    "slide": {"font.size": 16, "axes.titlesize": 20, "axes.labelsize": 17, "xtick.labelsize": 15, "ytick.labelsize": 15,
+              "legend.fontsize": 15, "legend.title_fontsize": 15, "figure.titlesize": 22},
+    # report: figures drawn at 6.5 inches wide; the same proportions, so text is about 16-20 pt when the
+    # figure fills a 13-inch slide
+    "report": {"font.size": 10, "axes.titlesize": 11, "axes.labelsize": 10, "xtick.labelsize": 9, "ytick.labelsize": 9,
+               "legend.fontsize": 9, "legend.title_fontsize": 9, "figure.titlesize": 11.5},
+}
+
+
+def apply_style(size="slide"):
+    """White background, light gridlines, text sized for slides (size="slide", 10 inches wide)
+    or for the 6.5-inch report width (size="report")."""
     plt.rcParams.update({
         "figure.figsize": (10, 6), "figure.dpi": 100, "savefig.dpi": 200,
         "figure.facecolor": NEUTRAL["background"], "axes.facecolor": NEUTRAL["background"],
         "savefig.facecolor": NEUTRAL["background"], "savefig.bbox": "tight",
-        "font.family": "DejaVu Sans", "font.size": 16, "axes.titlesize": 20, "axes.labelsize": 17,
-        "xtick.labelsize": 15, "ytick.labelsize": 15, "legend.fontsize": 15, "legend.title_fontsize": 15,
-        "figure.titlesize": 22, "axes.titleweight": "bold", "axes.titlelocation": "left",
+        "font.family": "DejaVu Sans", **SIZES[size], "axes.titleweight": "bold", "axes.titlelocation": "left",
         "text.color": NEUTRAL["text"], "axes.labelcolor": NEUTRAL["text"],
         "xtick.color": NEUTRAL["text"], "ytick.color": NEUTRAL["text"],
         "axes.edgecolor": NEUTRAL["edge"], "axes.linewidth": 1.0,
