@@ -149,6 +149,62 @@ def two_panel(t, key, labels, highlight, name, finding, xlabel):
     return tab
 
 
+def two_panel_spread(t, key, labels, highlight, name, finding, xlabel):
+    """Dot chart, one panel per outcome: each dot is the group mean, each bar the middle half of the group's
+    airport-days (25th-75th percentile), the dashed line the mean of all airport-days. highlight maps each outcome
+    column to the group keys the title names; those get a darker dot and a bold value label."""
+    g = t.groupby(key)
+    tab = pd.DataFrame({key: g.size().index, "airport_days": g.size().values,
+                        "mean_share_late_pct": (100 * g.share_late.mean()).round(2).values,
+                        "p25_share_pct": (100 * g.share_late.quantile(0.25)).round(2).values,
+                        "p75_share_pct": (100 * g.share_late.quantile(0.75)).round(2).values,
+                        "mean_delay_min": g.mean_delay.mean().round(2).values,
+                        "p25_delay_min": g.mean_delay.quantile(0.25).round(2).values,
+                        "p75_delay_min": g.mean_delay.quantile(0.75).round(2).values})
+    tab.insert(1, "label", [labels[k - 1] for k in tab[key]])
+    show(tab, name)
+    overall = {"share": 100 * t.share_late.mean(), "delay": t.mean_delay.mean()}
+    print(f"All airport-days: n = {len(t):,}, mean share late = {overall['share']:.2f}%, mean delay = {overall['delay']:.2f} min")
+    dark, light, bar = NEUTRAL["text"], "#8C8C8C", "#BDBDBD"
+    fig, axes = plt.subplots(2, 1, figsize=(REPORT_WIDTH, 6.6), sharex=True)
+    x = np.arange(len(tab))
+    panels = [(axes[0], "share", "mean_share_late_pct", "Share of departures\narriving 15+ min late (%)", "{:.1f}%"),
+              (axes[1], "delay", "mean_delay_min", "Average arrival delay\n(minutes)", "{:.2f} min")]
+    for ax, kind, col, ylab, fmt in panels:
+        v, lo, hi = tab[col].values, tab[f"p25_{kind}_{'pct' if kind == 'share' else 'min'}"].values, tab[f"p75_{kind}_{'pct' if kind == 'share' else 'min'}"].values
+        marked = [list(tab[key]).index(k) for k in highlight[col]]
+        ax.vlines(x, lo, hi, color=bar, linewidth=2.6, zorder=1)
+        ax.scatter(x, v, s=40, color=[dark if i in marked else light for i in range(len(x))], edgecolor="none", zorder=3)
+        ax.axhline(overall[kind], color=NEUTRAL["edge"], linestyle="--", linewidth=1, zorder=2)
+        for i in marked:
+            ax.annotate(fmt.format(v[i]), (x[i], v[i]), xytext=(7, 0), textcoords="offset points", ha="left", va="center",
+                        fontsize=8.5, fontweight="bold", color=dark,
+                        bbox={"facecolor": "white", "edgecolor": "none", "pad": 0.6})
+        ax.set_ylabel(ylab)
+        ax.grid(axis="x", visible=False)
+        ax.set_ylim(min(0, lo.min() - 1), hi.max() * 1.08)
+        if lo.min() < 0:
+            ax.axhline(0, color=NEUTRAL["edge"], linewidth=0.8)
+    axes[0].yaxis.set_major_formatter(PercentFormatter(decimals=0))
+    axes[1].yaxis.set_major_locator(MultipleLocator(5))
+    from matplotlib.lines import Line2D
+    axes[0].legend(handles=[Line2D([], [], marker="o", color=light, linestyle="none", markersize=6, label="Mean"),
+                            Line2D([], [], color=bar, linewidth=2.6, label="Middle half of airport-days"),
+                            Line2D([], [], color=NEUTRAL["edge"], linestyle="--", linewidth=1, label="Mean of all airport-days")],
+                   loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=3, fontsize=7.5, frameon=False)
+    axes[1].set_xticks(x, tab.label)
+    axes[1].set_xlabel(xlabel)
+    title(fig, finding)
+    fig.tight_layout(rect=(0, 0.075, 1, 1))
+    caption(fig, f"Rows: {len(t):,} airport-days with an outcome (of 58,534); "
+                 f"{tab.airport_days.min():,}-{tab.airport_days.max():,} airport-days per {xlabel.split(' (')[0].lower()}; "
+                 f"each airport-day counts once. Dashed lines: all airport-days, {overall['share']:.1f}% and "
+                 f"{overall['delay']:.2f} min. Middle half: 25th to 75th percentile. Early arrivals count as negative minutes."
+                 + (" June and July cover three years, the other months two." if key == "month" else ""))
+    save_figure(fig, name)
+    return tab
+
+
 def fig_q09(t):
     g = t.groupby("year_month")
     tab = pd.DataFrame({"year_month": g.size().index, "year": g.year.first().values, "airport_days": g.size().values,
@@ -197,7 +253,7 @@ def main():
     t = d[d.share_late.notna()].copy()
     t["share_late"], t["mean_delay"] = t.share_late.astype(float), t.mean_delay.astype(float)
     fig_q05(t)
-    two_panel(t, "day_of_week", DAYS, [5, 2], "fig_q07_day_of_week",
+    two_panel_spread(t, "day_of_week", DAYS, {"mean_share_late_pct": [5, 2], "mean_delay_min": [2, 4]}, "fig_q07_day_of_week",
               "Fridays had the highest share of late departures (21.5%, 8,362 airport-days) and Tuesdays the lowest (17.4%, 8,433); "
               "average delay was also lowest on Tuesdays (3.37 minutes) and highest on Thursdays (7.78 minutes, 8,360).",
               f"{CB['day_of_week']['label']}")
