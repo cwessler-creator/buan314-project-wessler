@@ -32,3 +32,14 @@ Known overlap: share_late_lag2 and mean_delay_lag2, r = 0.8858 (58,521 rows; out
 Baseline categories (chosen by the analyst 2026-12-18): Monday (day_of_week = 1) and January (month = 1). Each other day's and month's coefficient is read as the difference from Monday or from January, with the other predictors held the same.
 
 Status: model 1 (share_late) fitted 2026-12-18 by scripts/13_model_share_late.py: R-squared 0.2018, RMSE 10.47 percentage points, 58,456 rows (output/tables/13_share_late_*). Model 2 (bad_day) fitted 2026-12-18 by scripts/14_model_bad_day.py: linear probability model, R-squared 0.1073, 58,456 rows, cutoff 0.5 (output/tables/14_bad_day_*).
+
+## Modeling checkpoint (2026-12-18)
+
+| Item | Status |
+|---|---|
+| Both models fitted by the modeling scripts; estimates, equations, fit measures and figures saved | Met (scripts/13_model_share_late.py, scripts/14_model_bad_day.py) |
+| Expected directions written before fitting; any that came out the other way explained | Met: expectations above (committed before fitting); explanations of the mean_delay_lag2 sign and October in documentation/model_interpretation.md, "Opposite signs, in my words" |
+| Predictions worked out from the equations match the scripts' | Met (output/tables/13_share_late_check_rows.csv; model 2 checked on the same rows) |
+| Yes-or-no model: share outside 0 to 1, and correct against always guessing the majority | Met (output/tables/14_bad_day_fit.csv) |
+| Three scenario predictions saved, any beyond the data flagged | Met (output/tables/15_case_predictions.csv, 15_case_range_check.csv) |
+| Interpretation in the analyst's words, speaks of association, fit measured on the rows used | Met (documentation/model_interpretation.md) |

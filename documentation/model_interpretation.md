@@ -28,6 +28,14 @@ Some day and month differences cannot be told apart from zero at the 5% level: S
 
 These results represent associations based on the same 58,456 airport-days used to fit the models. They do not establish cause and effect or demonstrate how accurately the models would predict future airport-days.
 
+## Opposite signs, in my words
+
+1. The average delay two days before departure moves closely with the share of flights delayed two days before (r = 0.89). Since that share is already controlled for, the delay coefficient only captures the less common days when the two measures do not move together. Its negative sign reflects those situations and does not suggest that longer delays lead to fewer late departures.
+
+2. Each monthly coefficient compares that month to January while holding the delay history constant. October's historical delay average is much lower than January's (7-day average of 15.76% vs. 21.07%), but its share of late departures is relatively closer (16.94% vs. 19.09%), which helps explain why October's coefficient is positive.
+
+Numbers behind this section (checked by Claude, 2026-12-18): r = 0.8858 between mean_delay_lag2 and share_late_lag2 (58,521 rows; output/tables/12_candidate_pairs.csv). Means over the 58,456 fitted airport-days: January 7-day average share late 21.07% and share late 19.09% (4,582 airport-days); October 15.76% and 16.94% (4,588 airport-days).
+
 ---
 
 ## Check against the estimates (by Claude, 2026-12-18)
