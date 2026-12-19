@@ -5,7 +5,7 @@
 \section{Findings for the decision-maker}
 
 Where to watch. Late departures differed most between airports: the gap between the highest and lowest airport (15.12 percentage points) was wider than between the highest and lowest month (10.10) or day of the week (4.10). % source: [12_categorical_candidates]
-Five airports had an average of about 25\% or more of their operated departures arrive late. These were EWR (28.51\%), MDW (26.29\%), DAL (26.12\%), DEN (25.76\%), and MCO (24.86\%). Each airport had between 790 and 791 airport-days in the dataset. % source: [09_q05]
+The five airports with the highest averages were EWR (28.51\%), MDW (26.29\%), DAL (26.12\%), DEN (25.76\%), and MCO (24.86\%). Each airport had between 790 and 791 airport-days in the dataset. % source: [09_q05]
 Based on these results, these would be the first airports the manager should consider when deciding where to position reserve crews.
 
 When to watch. Some days of the week had noticeably more delays than others. Thursdays (21.10\%, 8,360 airport-days), Fridays (21.47\%, 8,362), and Sundays (20.64\%, 8,361) had higher shares of late flights than Tuesdays (17.37\%, 8,433) and Wednesdays (17.83\%, 8,361). % source: [09_q07]
@@ -15,7 +15,7 @@ This suggests that the manager may want to plan for more reserve crew coverage d
 How much the day-before information helps. Recent flight history was the most useful predictor in the models. Airports that had a higher percentage of late flights during the week ending two days earlier were more likely to have late flights again. However, the information available the afternoon before does not explain all the differences in delays. The share late model had an R-squared of 0.20, while the bad-day model had an R-squared of 0.11. The typical prediction error for share late was 10.47 percentage points. % source: [13_share_late_fit, 14_bad_day_fit]
 This means the models can help the manager identify which airports may be more likely to experience delays the next day, but they cannot predict exactly how late each airport will run.
 
-What the 0.5 cutoff means. When using a 0.5 cutoff, the bad-day model identified 595 airport-days as likely bad days. Of those, 369 (62.0\%) were actually bad days. However, the model only identified 369 of the 8,922 actual bad days, meaning it caught just 4.1\% of them. % source: [14_bad_day_confusion]
+What the 0.5 cutoff means. When using a 0.5 cutoff, the bad-day model identified 595 airport-days as likely bad days. Of those, 369 (62.0\%) were actually bad days. However, the model only identified 369 of the 8,922 actual bad days, meaning it caught just 4.1\% of them. % source: [14_bad_day_confusion]; 62.0% and 4.1%: [16_report_numbers]
 Its overall accuracy was 84.98\%, which was only slightly higher than the 84.74\% accuracy from simply predicting that every airport-day would not be a bad day. % source: [14_bad_day_fit]
 
 

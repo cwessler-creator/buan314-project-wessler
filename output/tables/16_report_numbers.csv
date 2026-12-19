@@ -1,0 +1,12 @@
+item,value,unit,numerator,denominator,airport_days,source
+"January: mean 7-day average share late, ending 2 days before (model rows)",21.07,%,,,4582,"data/processed/airport_days.parquet, 58,456 model rows, month = 1"
+January: mean share late (model rows),19.09,%,,,4582,"data/processed/airport_days.parquet, 58,456 model rows, month = 1"
+"October: mean 7-day average share late, ending 2 days before (model rows)",15.76,%,,,4588,"data/processed/airport_days.parquet, 58,456 model rows, month = 10"
+October: mean share late (model rows),16.94,%,,,4588,"data/processed/airport_days.parquet, 58,456 model rows, month = 10"
+Model 2 at the 0.5 cutoff: predicted bad days that were actual bad days,62.02,%,369,595,595,"output/tables/14_bad_day_confusion.csv: Actual yes, Predicted yes / Total, Predicted yes"
+Model 2 at the 0.5 cutoff: actual bad days that were predicted bad days,4.14,%,369,8922,8922,"output/tables/14_bad_day_confusion.csv: Actual yes, Predicted yes / Actual yes, Total"
+Planning assumption: maximum pool of reserve crews nationwide,20,crews,,,,"documentation/proposal.md, Prescriptive statement"
+Planning assumption: most crews at any one airport,3,crews,,,,"documentation/proposal.md, Prescriptive statement"
+Planning assumption: share of forecast late departures prevented by the first crew,10,%,,,,"documentation/proposal.md, Prescriptive statement"
+Planning assumption: share prevented by the second crew,6,%,,,,"documentation/proposal.md, Prescriptive statement"
+Planning assumption: share prevented by the third crew,3,%,,,,"documentation/proposal.md, Prescriptive statement"

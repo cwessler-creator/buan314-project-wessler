@@ -7,10 +7,15 @@ Writes to report/static/:
   documentation/codebook.md and documentation/wrangling_log.md (longtable)
 - figures/*.pdf: copies of the figures the report uses, from output/figures
 
+Also writes output/tables/16_report_numbers.csv: numbers the report text uses that no earlier table stores (month
+means of the 7-day average share late on the model rows, two shares from the cutoff table, and the crew-planning
+assumptions read from the prescriptive statement in documentation/proposal.md).
+
 The section files in report/static/sections/ and report/static/main.tex load these with \\input and \\includegraphics.
 
 Run from the project folder:  python3 scripts/16_report_files.py
 """
+import importlib.util
 import re
 import shutil
 from pathlib import Path
@@ -120,7 +125,51 @@ def md_table(src, dst, widths, caption, label):
     return len(body)
 
 
+def report_numbers():
+    """Numbers used in the report text that no earlier table stores, each with its count and where it comes from."""
+    spec = importlib.util.spec_from_file_location("model1", ROOT / "scripts" / "13_model_share_late.py")
+    model1 = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(model1)
+    d = pd.read_parquet(model1.DATA)
+    cols = [model1.TARGET] + model1.NUMERIC + list(model1.BASE)
+    m = d.dropna(subset=cols)  # the model rows: target and all seven predictors present (as in scripts 13 and 14)
+    rows = []
+    for month, name in ((1, "January"), (10, "October")):
+        g = m[m.month == month]
+        for var, label in (("share_late_7d_lag2", "mean 7-day average share late, ending 2 days before"),
+                           ("share_late", "mean share late")):
+            rows.append({"item": f"{name}: {label} (model rows)", "value": round(100 * g[var].mean(), 2), "unit": "%",
+                         "numerator": "", "denominator": "", "airport_days": len(g),
+                         "source": f"data/processed/airport_days.parquet, {len(m):,} model rows, month = {month}"})
+    conf = pd.read_csv(TABLES / "14_bad_day_confusion.csv", index_col=0)
+    hit = int(conf.loc["Actual yes", "Predicted yes (0.5 or more)"])
+    for label, den, where in (("predicted bad days that were actual bad days", int(conf.loc["Total", "Predicted yes (0.5 or more)"]),
+                               "Total, Predicted yes"),
+                              ("actual bad days that were predicted bad days", int(conf.loc["Actual yes", "Total"]),
+                               "Actual yes, Total")):
+        rows.append({"item": f"Model 2 at the 0.5 cutoff: {label}", "value": round(100 * hit / den, 2), "unit": "%",
+                     "numerator": hit, "denominator": den, "airport_days": den,
+                     "source": f"output/tables/14_bad_day_confusion.csv: Actual yes, Predicted yes / {where}"})
+    text = (ROOT / "documentation" / "proposal.md").read_text()
+    pres = next(l for l in text.splitlines() if l.startswith("| Prescriptive |"))
+    pats = [("maximum pool of reserve crews nationwide", r"maximum pool of (\d+) reserve crews", "crews"),
+            ("most crews at any one airport", r"no more than (\d+) crews at any one airport", "crews"),
+            ("share of forecast late departures prevented by the first crew", r"first crew at an airport prevents (\d+)%", "%"),
+            ("share prevented by the second crew", r"the second (\d+)%", "%"),
+            ("share prevented by the third crew", r"the third (\d+)%", "%")]
+    for label, pat, unit in pats:
+        found = re.findall(pat, pres)
+        assert len(found) == 1, f"proposal.md: expected one match for {pat!r}, found {found}"
+        rows.append({"item": f"Planning assumption: {label}", "value": int(found[0]), "unit": unit, "numerator": "",
+                     "denominator": "", "airport_days": "", "source": "documentation/proposal.md, Prescriptive statement"})
+    out = pd.DataFrame(rows, dtype=object)  # object keeps the whole-number assumptions as 20, not 20.0
+    out.to_csv(TABLES / "16_report_numbers.csv", index=False)
+    print("Wrote output/tables/16_report_numbers.csv")
+    print(out[["item", "value", "unit", "airport_days"]].to_string(index=False))
+
+
 def main():
+    report_numbers()
     OUT.mkdir(parents=True, exist_ok=True)
     (REPORT / "figures").mkdir(exist_ok=True)
     for f in FIGS:
