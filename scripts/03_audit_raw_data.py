@@ -2,7 +2,9 @@
 
 Reads the five files in data/raw and the data dictionary data/raw/readme.html, and writes
 documentation/data_audit.md: a profile of every column in every file, then a list of problems
-with counts and three example rows each. Nothing is fixed, dropped or saved as data.
+with counts and three example rows each. Also writes output/tables/03_flights_per_month_2018_vs_2019.csv: rows
+(flights) per calendar month in the 2018 and 2019 files, and 2018 as a percentage of 2019.
+Nothing is fixed, dropped or saved as data.
 
 Run from the project folder:  python3 scripts/03_audit_raw_data.py
 """
@@ -273,7 +275,23 @@ def write(profile_lines, P, n_rows):
     OUT.write_text("\n".join(out) + "\n")
 
 
+def monthly_2018_vs_2019():
+    """Rows (flights) per calendar month in the 2018 and 2019 files, and 2018 as a share of 2019 (report only)."""
+    n = {}
+    for y in (2018, 2019):
+        fd = pd.to_datetime(pq.read_table(RAW / FILES[y], columns=["FlightDate"]).column("FlightDate").to_pandas())
+        n[y] = fd.dt.month.value_counts().sort_index()
+    t = pd.DataFrame({"Month": range(1, 13), "Flights 2018": n[2018].reindex(range(1, 13)).values,
+                      "Flights 2019": n[2019].reindex(range(1, 13)).values})
+    t["2018 as % of 2019"] = (100 * t["Flights 2018"] / t["Flights 2019"]).round(1)
+    out = ROOT / "output" / "tables" / "03_flights_per_month_2018_vs_2019.csv"
+    t.to_csv(out, index=False)
+    print(f"Wrote {out.relative_to(ROOT)}")
+    print(t.to_string(index=False))
+
+
 def main():
+    monthly_2018_vs_2019()
     dic = dictionary()
     n_rows = sum(pq.ParquetFile(RAW / n).metadata.num_rows for n in FILES.values())
     lines = profile(dic)

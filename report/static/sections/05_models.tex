@@ -1,0 +1,123 @@
+% 05_models.tex -- analyst's draft text, word for word (LaTeX escapes only: % -> \%, _ -> \_, quotes -> ``'').
+% Lines starting with % are comments: "source:" names the table each number comes from;
+% "ANALYST:" marks something for the analyst to decide. Figures load by file name: main.tex must set
+% \graphicspath{{../../output/figures/}} (or the Overleaf equivalent) and load graphicx, booktabs.
+\section{The two models}
+
+Both models use the same seven predictors, which were selected by the analyst before the models were created (documentation/model\_plan.md). These predictors include the seven-day average share late ending two days before, share late two days before, average delay two days before, share cancelled two days before, scheduled departures, day of the week (compared to Monday), and month (compared to January).
+
+Both models were fitted using the 58,456 airport-days that had a complete outcome and all seven predictors. A total of 78 airport-days were excluded. This included 13 airport-days without an outcome and 65 that were missing the seven-day average share late. % source: [13_share_late_fit]
+
+
+Model 1, share late: The first model predicts the percentage of late flights. It has an R-squared of 0.2018 and a root mean squared error of 0.1047, which is equal to 10.47 percentage points. % source: [13_share_late_fit]
+Table~\ref{tab:est1}.
+\begin{table}[htbp]
+  \centering
+  % ANALYST: caption is a placeholder written by Claude; replace with your own wording.
+  \caption{Model 1 (share late): estimates, 58,456 airport-days.}
+  \label{tab:est1}
+  \small
+  \input{tables/13_share_late_estimates}
+  % built from output/tables/13_share_late_estimates.csv by scripts/16_report_tables.py
+\end{table}
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig_m1_predicted_vs_actual}
+  % ANALYST: caption is a placeholder written by Claude; replace with your own wording.
+  \caption{Model 1: predicted against actual share late, 58,456 airport-days.}
+  \label{fig:m1a}
+\end{figure}
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig_m1_errors_vs_predicted}
+  % ANALYST: caption is a placeholder written by Claude; replace with your own wording.
+  \caption{Model 1: prediction errors against predicted share late.}
+  \label{fig:m1b}
+\end{figure}
+
+Model 2, bad day (linear probability model): The second model predicts the likelihood of an airport having a bad day. It has an R-squared of 0.1073. The predicted probabilities range from -0.13 to 0.86. A total of 3,925 predictions (6.71\%) were below zero, while none were above one. The average predicted probability was equal to the actual percentage of bad days, which was 15.26\% (8,922 of 58,456). % source: [14_bad_day_fit]
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig_m2_predicted_probability_by_actual}
+  % ANALYST: caption is a placeholder written by Claude; replace with your own wording.
+  \caption{Model 2: predicted probability of a bad day, by actual outcome.}
+  \label{fig:m2}
+\end{figure}
+
+Using a 0.5 cutoff, the model predicted that 595 airport-days would be bad days, and 369 of those predictions were correct. However, it missed 8,553 of the 8,922 actual bad days. % source: [14_bad_day_confusion]
+Table~\ref{tab:est2}.
+\begin{table}[htbp]
+  \centering
+  % ANALYST: caption is a placeholder written by Claude; replace with your own wording.
+  \caption{Model 2 at a cutoff of 0.5: predicted against actual bad days.}
+  \label{tab:conf}
+  \small
+  \input{tables/14_bad_day_confusion}
+  % built from output/tables/14_bad_day_confusion.csv by scripts/16_report_tables.py
+\end{table}
+\begin{table}[htbp]
+  \centering
+  % ANALYST: caption is a placeholder written by Claude; replace with your own wording.
+  \caption{Model 2 (bad day, linear probability model): estimates, 58,456 airport-days.}
+  \label{tab:est2}
+  \small
+  \input{tables/14_bad_day_estimates}
+  % built from output/tables/14_bad_day_estimates.csv by scripts/16_report_tables.py
+\end{table}
+
+Interpretation (analyst's words): 
+
+% Pasted word for word from documentation/model_interpretation.md: sentences 1-12, the day-and-month
+% note (which that file places after both sentence 6 and sentence 12), and the closing statement.
+\paragraph{Regression model (predicting share late)}
+\begin{enumerate}\setcounter{enumi}{0}
+  \item Keeping all other predictors constant, an airport-day with a 7-day average share late (ending 2 days earlier) that is 1 percentage point higher has a predicted share late that is 0.41 percentage points higher (slope 0.413552).
+  \item Holding the other variables constant, an airport-day with a share late 2 days earlier that is 1 percentage point higher has a predicted share late that is 0.16 percentage points higher (slope 0.159891).
+  \item Holding the other predictors constant, an airport-day with an average delay 2 days earlier that is 1 minute longer has a predicted share late that is 0.04 percentage points lower (slope -0.000400).
+  \item Holding the other predictors constant, an airport-day with a share cancelled 2 days earlier that is 1 percentage point higher has a predicted share late that is 0.01 percentage points higher (slope 0.014086); this slope cannot be told apart from zero (p = 0.23).
+  \item Holding the other predictors constant, an airport-day with 100 additional scheduled departures has a predicted share late that is 0.28 percentage points higher (slope 0.0000284).
+  \item Days and months: The predicted share late on each day or month is compared with Monday or January, respectively, while keeping the other predictors constant. Days: Tuesday -3.08, Wednesday -2.61, Thursday +0.96, Friday +1.26, Saturday -2.10, Sunday +0.04 percentage points. Months: February +2.14, March +0.32, April +1.29, May +1.42, June +3.63, July +2.11, August +1.37, September -1.89, October +0.46, November -1.60, December +2.71 percentage points.
+\end{enumerate}
+Some day and month differences cannot be told apart from zero at the 5\% level: Sunday and March in the share late model; Sunday, March, April, May, July, August and October in the bad-day model.
+
+\paragraph{Classification model (probability of a bad day)}
+\begin{enumerate}\setcounter{enumi}{6}
+  \item Holding all other predictors constant, an airport-day with a 7-day average share late that is 1 percentage point higher has a predicted probability of a bad day that is 1.06 percentage points higher (slope 1.062642).
+  \item Holding the other variables constant, an airport-day with a share late 2 days earlier that is 1 percentage point higher has a predicted probability of a bad day that is 0.37 percentage points higher (slope 0.374775).
+  \item Holding the other predictors constant, an average delay 2 days earlier that is 1 minute longer is associated with a predicted probability of a bad day that is 0.11 percentage points lower (slope -0.001073).
+  \item Holding the other predictors constant, an airport-day with a share cancelled 2 days earlier that is 1 percentage point higher has a predicted probability of a bad day that is 0.11 percentage points higher (slope 0.105075).
+  \item Holding all other predictors constant, an airport-day with 100 additional scheduled departures has a predicted probability of a bad day that is 0.40 percentage points higher (slope 0.0000404).
+  \item Days and months: Each coefficient compares the predicted probability of a bad day with Monday or January, respectively, while holding the other predictors constant. Days: Tuesday -5.26, Wednesday -4.18, Thursday +2.10, Friday +1.91, Saturday -2.69, Sunday +0.19 percentage points. Months: February +2.66, March -0.74, April +1.17, May -0.54, June +3.69, July +1.25, August -0.21, September -2.82, October -0.07, November -4.17, December +4.16 percentage points.
+\end{enumerate}
+Some day and month differences cannot be told apart from zero at the 5\% level: Sunday and March in the share late model; Sunday, March, April, May, July, August and October in the bad-day model.
+
+\paragraph{Closing statement}
+These results represent associations based on the same 58,456 airport-days used to fit the models. They do not establish cause and effect or demonstrate how accurately the models would predict future airport-days.
+
+
+Slopes that came out opposite to the expectation (analyst's words): 
+
+% Pasted word for word from documentation/model_interpretation.md, "Opposite signs, in my words".
+\begin{enumerate}\setcounter{enumi}{0}
+  \item The average delay two days before departure moves closely with the share of flights delayed two days before (r = 0.89). Since that share is already controlled for, the delay coefficient only captures the less common days when the two measures do not move together. Its negative sign reflects those situations and does not suggest that longer delays lead to fewer late departures.
+  \item Each monthly coefficient compares that month to January while holding the delay history constant. October's historical delay average is much lower than January's (7-day average of 15.76\% vs. 21.07\%), but its share of late departures is relatively closer (16.94\% vs. 19.09\%), which helps explain why October's coefficient is positive.
+\end{enumerate}
+
+Three cases the manager would likely want to look at: % source: [15_case_predictions]
+None of the predictor values used in these examples fall outside the range of the data.
+
+\begin{itemize}
+  \item Busiest hub after a rough week (ORD-sized, Friday in June): The predicted share late is 32.42\%, with a 0.40 probability of having a bad day.
+  \item Typical mid-size airport (BNA-sized, Wednesday in October): The predicted share late is 16.13\%, with a 0.09 probability of having a bad day.
+  \item Large airport two days after a storm (EWR-sized, Thursday in December): The predicted share late is 37.86\%, with a 0.60 probability of having a bad day.
+\end{itemize}
+\begin{table}[htbp]
+  \centering
+  % ANALYST: caption is a placeholder written by Claude; replace with your own wording.
+  \caption{Predictions for three cases from both models.}
+  \label{tab:cases}
+  \small
+  \resizebox{\textwidth}{!}{\input{tables/15_case_predictions}}
+  % built from output/tables/15_case_predictions.csv by scripts/16_report_tables.py
+\end{table}

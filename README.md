@@ -75,7 +75,7 @@ Run in this order by `scripts/run_all.py`. Each line is taken from the descripti
 |---|---|---|---|---|
 | 01 | `01_download_data.py` | Downloads the five yearly flight files and the data dictionary from Kaggle, checks each against Kaggle's size and checksum, makes them read-only, and records provenance | Kaggle (internet) | `data/raw/*`; the generated section of `documentation/data_provenance.md`; `output/tables/01_first_five_rows.csv` |
 | 02 | `02_append_flights.py` | Appends the 2019-2022 flights to the 2018 flights, keeping the 10 chosen columns, values unchanged | `data/raw/` | `data/processed/flights_2018_2022.parquet` |
-| 03 | `03_audit_raw_data.py` | Audits the raw data: a profile of every column, then problems with counts and examples (report only) | `data/raw/` | `documentation/data_audit.md` |
+| 03 | `03_audit_raw_data.py` | Audits the raw data: a profile of every column, then problems with counts and examples, and flights per month in 2018 as a share of 2019 (report only) | `data/raw/` | `documentation/data_audit.md`; `output/tables/03_flights_per_month_2018_vs_2019.csv` |
 | 04 | `04_remove_duplicates.py` | Keeps one copy of each of the 7 duplicated flights (the copy that flew) | step 02 output | `data/processed/flights_2018_2022_dedup.parquet`; `output/tables/04_duplicates_kept_and_removed.csv` |
 | 05 | `05_cleaning_plan_counts.py` | Counts how many rows or values each cleaning-plan option would affect (report only) | step 04 output; arrival-time columns of `data/raw/` | `output/tables/05_cleaning_plan_counts.csv` |
 | 06 | `06_clean_data.py` | Applies the 21 approved cleaning steps to the raw files, checking every row count against step 05, and builds one row per large airport per day | `data/raw/`; step 05 table | `data/processed/airport_days.parquet`; `output/tables/06_cleaning_steps.csv`; the script-06 rows of `documentation/wrangling_log.md` |
@@ -89,6 +89,7 @@ Run in this order by `scripts/run_all.py`. Each line is taken from the descripti
 | 13 | `13_model_share_late.py` | Ordinary linear regression of share_late on the seven chosen predictors | `airport_days.parquet` | `output/tables/13_*`; `output/figures/fig_m1_*` |
 | 14 | `14_model_bad_day.py` | Linear probability model of bad_day on the same predictors, with the coding check and the 0.5-cutoff table | `airport_days.parquet` | `output/tables/14_*`; `output/figures/fig_m2_*` |
 | 15 | `15_case_predictions.py` | Both models' predictions for three cases, each value checked against the data's range | `airport_days.parquet`; step 13 and 14 estimates | `output/tables/15_*.csv` |
+| 16 | `16_report_tables.py` | LaTeX tables for the static report, built from the saved model tables | step 13, 14 and 15 tables | `report/static/tables/*.tex` |
 
 ## Use of AI
 

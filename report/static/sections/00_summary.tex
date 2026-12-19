@@ -1,0 +1,16 @@
+% 00_summary.tex -- analyst's draft text, word for word (LaTeX escapes only: % -> \%, _ -> \_, quotes -> ``'').
+% Lines starting with % are comments: "source:" names the table each number comes from;
+% "ANALYST:" marks something for the analyst to decide. Figures load by file name: main.tex must set
+% \graphicspath{{../../output/figures/}} (or the Overleaf equivalent) and load graphicx, booktabs.
+\section{Summary}
+
+An airline's operations control manager has to decide each afternoon where to position reserve crews for the following day. This report looks at 58,534 airport-days across 74 large U.S. airports, which are airports averaging at least 50 scheduled departures per day. The study covers 2019 and June 2021 through July 2022 and uses 29,193,782 flight records published by the Bureau of Transportation Statistics.
+
+On an average airport-day, 19.56\% of operated departures arrived at least 15 minutes late. This was based on 58,521 airport-days that had an arrival result. % source: [09_q01]
+The percentage of late flights varied depending on the airport. EWR had the highest average at 28.51\%, while HNL had the lowest at 13.39\%, with 791 airport-days each. % source: [09_q05]
+There were also differences depending on the day of the week. Fridays had a higher percentage of late flights (21.47\%, 8,362 airport-days) compared to Tuesdays (17.37\%, 8,433). % source: [09_q07]
+By month, June had the highest percentage at 23.49\% (6,660 airport-days), while September had the lowest at 13.39\% (4,435). % source: [09_q08]
+
+
+Two standard linear regression models were created using information that would have been available to the operations manager the afternoon before. Both models were fitted using 58,456 airport-days. The first model predicts the percentage of late flights and has an R-squared of 0.2018, with a typical prediction error of 10.47 percentage points. % source: [13_share_late_fit]
+The second model predicts whether an airport will have a bad day, defined as having 30\% or more of its flights arrive late. This model has an R-squared of 0.1073. Using a 0.5 cutoff, it correctly classified 84.98\% of airport-days, compared to 84.74\% if it simply predicted that every day would not be bad. % source: [14_bad_day_fit]

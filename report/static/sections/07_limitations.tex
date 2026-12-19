@@ -1,0 +1,15 @@
+% 07_limitations.tex -- analyst's draft text, word for word (LaTeX escapes only: % -> \%, _ -> \_, quotes -> ``'').
+% Lines starting with % are comments: "source:" names the table each number comes from;
+% "ANALYST:" marks something for the analyst to decide. Figures load by file name: main.tex must set
+% \graphicspath{{../../output/figures/}} (or the Overleaf equivalent) and load graphicx, booktabs.
+\section{Limitations}
+
+\begin{itemize}
+  \item Both models were fitted and evaluated using the same 58,456 airport-days. Since no separate testing data were used, the results do not show how well the models would perform when predicting completely new airport-days.
+  \item The linear probability model produced 3,925 predicted probabilities below zero, which are not possible when measuring probabilities.
+  \item Share late from two days before and average delay from two days before have a strong correlation of 0.89. Because of this, it is difficult to separate the individual slopes of these two variables in the regression results.
+  \item The dataset does not include information about weather, crew availability, or staffing levels. This means the analysis cannot directly explain why certain airport-days experienced more delays.
+  \item The study does not include January 2020 through May 2021. Since the later study period had more delays than 2019, it is possible that this difference would not be the same in other years.
+  \item Share late is measured using arrival delays at the destination but is assigned to the airport where the flight departed. The rankings of airports based on arrival delays and departure delays were still very similar. The Spearman correlation was 0.92 across the 74 airports, and 8 of the top 10 airports appeared in both rankings. % source: [10_c3b]
+
+\end{itemize}
