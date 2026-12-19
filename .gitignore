@@ -22,6 +22,9 @@ __pycache__/
 # ---- Scratch folder for quick trials ----
 scratch/
 
+# ---- Python environment made by the README's step 3 ----
+.venv/
+
 # ---- Operating-system clutter ----
 .DS_Store
 ._*

@@ -38,15 +38,15 @@
 
 ## How to run everything
 
-Assumes only Python 3.11 or newer is installed. Commands are typed in a terminal. On Windows, type `python` where it says `python3`.
+Assumes only Python is installed. Commands are typed in a terminal (Terminal on a Mac, PowerShell on Windows). On Windows, type `python` where it says `python3`.
 
-1. Download this repository (green **Code** button, then **Download ZIP**) and unzip it, or `git clone https://github.com/cwessler-creator/buan314-project-wessler.git`.
-2. In a terminal, go into the project folder: `cd buan314-project-wessler`.
-3. Install the packages: `python3 -m pip install -r requirements.txt`.
-4. Run every step in order: `python3 scripts/run_all.py`. It downloads the data in step 01, reports each step as it finishes, and stops with a message if one fails.
-5. Check the end of the run: it lists every file written, and the same report is saved in `output/run_all_log.txt`. Tables are in `output/tables/`, figures in `output/figures/`.
+1. **Check your Python.** Run `python3 --version`. It must say 3.11 or newer. If it says something older (a Mac's built-in Python is 3.9), install Python 3.11 or newer from <https://www.python.org/downloads/> and, in the steps below, type `python3.11` (or the version you installed) where it says `python3`.
+2. **Get the project and go into its folder.** Either use the green **Code** button, then **Download ZIP**, unzip it, and run `cd buan314-project-wessler-main`; or run `git clone https://github.com/cwessler-creator/buan314-project-wessler.git` and then `cd buan314-project-wessler`.
+3. **Make a fresh environment and install the packages.** Run `python3 -m venv .venv`, then turn it on with `source .venv/bin/activate` (Mac or Linux) or `.venv\Scripts\activate` (Windows), then run `python -m pip install -r requirements.txt`. The fresh environment keeps these package versions apart from anything else on the computer and avoids the "externally-managed-environment" error some Pythons give.
+4. **Run every step in order:** `python scripts/run_all.py`, in the same terminal with the environment still on (the prompt starts with `(.venv)`). It downloads the data in step 01, reports each step as it finishes, and stops with a message if one fails.
+5. **Check the end of the run.** It lists every file written, and the same report is saved in `output/run_all_log.txt`. Tables are in `output/tables/`, figures in `output/figures/`.
 
-**Expected run time:** about 3 minutes once the data are downloaded (157 seconds on the author's Mac, Python 3.11.5, measured 2026-12-19; the slowest steps are 03, the audit, about 1 minute, and 06, the cleaning, about 30 seconds). The first run also downloads about 1.1 GB in step 01, which took under a minute on the author's connection; allow longer on a slower one. Each step's time is in `output/run_all_log.txt`.
+**Expected run time:** about 4 minutes the first time, including the 1.1 GB download in step 01 (247 seconds in a fresh copy on the author's Mac, measured 2026-12-19, of which the download took 81 seconds; allow longer on a slower connection). About 3 minutes on later runs, when the data are already there (157 seconds). The slowest other steps are 03, the audit, about 1 minute, and 06, the cleaning, about 30 seconds. Each step's time is in `output/run_all_log.txt`.
 
 ## Folder map
 
@@ -64,6 +64,7 @@ Assumes only Python 3.11 or newer is installed. Commands are typed in a terminal
 | `report/static/` | LaTeX source and compiled PDF of the static report |
 | `presentation/` | Slides and the link to the recording |
 | `scratch/` | Quick trials; kept out of Git |
+| `.venv/` | The Python environment made in step 3 of the run instructions; kept out of Git |
 | `.githooks/` | A check that blocks committing any file over 50 MB (turn on with `git config core.hooksPath .githooks`) |
 
 ## Scripts
