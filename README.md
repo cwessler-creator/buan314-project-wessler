@@ -90,6 +90,7 @@ Run in this order by `scripts/run_all.py`. Each line is taken from the descripti
 | 14 | `14_model_bad_day.py` | Linear probability model of bad_day on the same predictors, with the coding check and the 0.5-cutoff table | `airport_days.parquet` | `output/tables/14_*`; `output/figures/fig_m2_*` |
 | 15 | `15_case_predictions.py` | Both models' predictions for three cases, each value checked against the data's range | `airport_days.parquet`; step 13 and 14 estimates | `output/tables/15_*.csv` |
 | 16 | `16_report_files.py` | Generated files of the static report: LaTeX tables built from the saved model tables, the codebook and wrangling log as appendix tables, and copies of the figures it uses | step 13, 14 and 15 tables; `documentation/codebook.md`, `documentation/wrangling_log.md`; step 09-14 figures | `report/static/tables/*.tex`, `report/static/figures/*.pdf`, `output/tables/16_report_numbers.csv` (numbers the report text uses that no earlier table stores) |
+| 17 | `17_number_audit.py` | Number audit: every number in the report text with its sentence, source file and cell, checked against that file | `report/static/` text; `output/tables/*`; `documentation/wrangling_log.md` | `documentation/number_audit.md` |
 
 ## Use of AI
 
