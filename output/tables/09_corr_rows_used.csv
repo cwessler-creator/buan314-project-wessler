@@ -1,0 +1,17 @@
+,Year [year],Month [month],Day of Week [day_of_week],Scheduled departures (flights) [flights_scheduled],Cancelled departures (flights) [flights_cancelled],Diverted departures (flights) [flights_diverted],Departures with an arrival result (flights) [flights_with_result],Departures arriving 15+ minutes late (flights) [n_late],Share of operated departures arriving 15+ minutes late (proportion; times 100 for %) [share_late],"Average arrival delay (minutes, early arrivals negative) [mean_delay]",Bad day (30% or more of operated departures late) [bad_day],Share of scheduled departures cancelled (proportion; times 100 for %) [cancel_share],"7-day average share late, ending 2 days before (proportion; times 100 for %) [share_late_7d_lag2]","Share late, 2 days before (proportion; times 100 for %) [share_late_lag2]","Average arrival delay, 2 days before (minutes) [mean_delay_lag2]","Share of departures cancelled, 2 days before (proportion; times 100 for %) [cancel_share_lag2]"
+Year [year],58534,58534,58534,58534,58534,58534,58534,58534,58521,58521,58521,58534,58467,58521,58521,58534
+Month [month],58534,58534,58534,58534,58534,58534,58534,58534,58521,58521,58521,58534,58467,58521,58521,58534
+Day of Week [day_of_week],58534,58534,58534,58534,58534,58534,58534,58534,58521,58521,58521,58534,58467,58521,58521,58534
+Scheduled departures (flights) [flights_scheduled],58534,58534,58534,58534,58534,58534,58534,58534,58521,58521,58521,58534,58467,58521,58521,58534
+Cancelled departures (flights) [flights_cancelled],58534,58534,58534,58534,58534,58534,58534,58534,58521,58521,58521,58534,58467,58521,58521,58534
+Diverted departures (flights) [flights_diverted],58534,58534,58534,58534,58534,58534,58534,58534,58521,58521,58521,58534,58467,58521,58521,58534
+Departures with an arrival result (flights) [flights_with_result],58534,58534,58534,58534,58534,58534,58534,58534,58521,58521,58521,58534,58467,58521,58521,58534
+Departures arriving 15+ minutes late (flights) [n_late],58534,58534,58534,58534,58534,58534,58534,58534,58521,58521,58521,58534,58467,58521,58521,58534
+Share of operated departures arriving 15+ minutes late (proportion; times 100 for %) [share_late],58521,58521,58521,58521,58521,58521,58521,58521,58521,58521,58521,58521,58456,58510,58510,58521
+"Average arrival delay (minutes, early arrivals negative) [mean_delay]",58521,58521,58521,58521,58521,58521,58521,58521,58521,58521,58521,58521,58456,58510,58510,58521
+Bad day (30% or more of operated departures late) [bad_day],58521,58521,58521,58521,58521,58521,58521,58521,58521,58521,58521,58521,58456,58510,58510,58521
+Share of scheduled departures cancelled (proportion; times 100 for %) [cancel_share],58534,58534,58534,58534,58534,58534,58534,58534,58521,58521,58521,58534,58467,58521,58521,58534
+"7-day average share late, ending 2 days before (proportion; times 100 for %) [share_late_7d_lag2]",58467,58467,58467,58467,58467,58467,58467,58467,58456,58456,58456,58467,58467,58467,58467,58467
+"Share late, 2 days before (proportion; times 100 for %) [share_late_lag2]",58521,58521,58521,58521,58521,58521,58521,58521,58510,58510,58510,58521,58467,58521,58521,58521
+"Average arrival delay, 2 days before (minutes) [mean_delay_lag2]",58521,58521,58521,58521,58521,58521,58521,58521,58510,58510,58510,58521,58467,58521,58521,58521
+"Share of departures cancelled, 2 days before (proportion; times 100 for %) [cancel_share_lag2]",58534,58534,58534,58534,58534,58534,58534,58534,58521,58521,58521,58534,58467,58521,58521,58534

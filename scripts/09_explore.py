@@ -10,12 +10,21 @@ spreadsheet. Changes no data.
 - Outcome summaries use the 58,521 airport-days where the outcome is present; each airport-day counts once.
 - share_late and the other shares are proportions (0-1), as in the codebook; x 100 for %.
 - Column headings use the codebook labels.
+- Correlation matrix (Pearson r) of every numeric column, bad_day (0/1) included; each cell uses the rows
+  where both variables are present. Saved as 09_corr_matrix.csv, rows used per cell in
+  09_corr_rows_used.csv, pairs with |r| >= 0.2 in 09_corr_pairs_0.2.csv, and a heat map in
+  output/figures/09_corr_heatmap.png and .pdf (color scale centered on 0, from -1 to 1).
 
 Run from the project folder:  python3 scripts/09_explore.py
 """
 import re
 from pathlib import Path
 
+import textwrap
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
@@ -23,6 +32,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data" / "processed" / "airport_days.parquet"
 CODEBOOK = ROOT / "documentation" / "codebook.md"
 TABLES = ROOT / "output" / "tables"
+FIGURES = ROOT / "output" / "figures"
 SMALL = 30
 DAYS = {1: "Monday", 2: "Tuesday", 3: "Wednesday", 4: "Thursday", 5: "Friday", 6: "Saturday", 7: "Sunday"}
 
@@ -160,9 +170,50 @@ def main():
     save(pd.DataFrame([{"Measure": f"Correlation r between airport mean {L['flights_scheduled']} and airport mean {L['share_late']}",
                         "Airports (n)": len(s), "r": round(s.fs.corr(s.sl), 4)}]), "09_q12b_size_correlation")
 
+    correlations(d)
+
     flagged = [p.name for p in sorted(TABLES.glob("09_q*.csv"))
                if FLAG in pd.read_csv(p).columns and (pd.read_csv(p)[FLAG] == "yes").any()]
     print("\nTables with a group of fewer than 30 rows:", flagged or "none")
+
+
+def correlations(d):
+    num = [c for c in d.columns if c not in ("origin", "flight_date", "year_month")]  # every numeric column
+    x = d[num].astype(float)
+    r = x.corr(method="pearson")  # pairwise: each cell uses rows where both are present
+    present = x.notna().astype(int)
+    n = present.T @ present
+    lab = {c: f"{L[c]} [{c}]" for c in num}
+    r.rename(index=lab, columns=lab).round(4).to_csv(TABLES / "09_corr_matrix.csv")
+    n.rename(index=lab, columns=lab).to_csv(TABLES / "09_corr_rows_used.csv")
+    pairs = [(num[i], num[j], r.iloc[i, j], int(n.iloc[i, j])) for i in range(len(num)) for j in range(i + 1, len(num))]
+    big = sorted([p for p in pairs if abs(p[2]) >= 0.2], key=lambda p: -abs(p[2]))
+    tab = pd.DataFrame([{"Variable 1": lab[a], "Variable 2": lab[b], "r": round(v, 4), "Rows used (n)": k} for a, b, v, k in big])
+    tab.insert(0, "Order (strongest first)", range(1, len(tab) + 1))
+    save(tab, "09_corr_pairs_0.2")
+    print(f"correlation matrix: {len(num)} variables; processed rows {len(d):,}; rows used per cell "
+          f"{int(n.values.min()):,} to {int(n.values.max()):,}; rows with every variable present {int(x.notna().all(axis=1).sum()):,}")
+
+    FIGURES.mkdir(parents=True, exist_ok=True)
+    fig, ax = plt.subplots(figsize=(15, 13))
+    im = ax.imshow(r.values, cmap="RdBu_r", vmin=-1, vmax=1)  # blue negative, white 0, red positive
+    names = ["\n".join(textwrap.wrap(L[c], 34)) for c in num]
+    ax.set_xticks(range(len(num)), names, rotation=90, fontsize=7.5)
+    ax.set_yticks(range(len(num)), names, fontsize=7.5)
+    for i in range(len(num)):
+        for j in range(len(num)):
+            v = r.iloc[i, j]
+            ax.text(j, i, f"{v:.2f}", ha="center", va="center", fontsize=7, color="white" if abs(v) > 0.6 else "black")
+    cb = fig.colorbar(im, ax=ax, fraction=0.04, pad=0.02)
+    cb.set_label("Pearson correlation r (0 = no straight-line relationship)")
+    ax.set_title(f"Correlations between the numeric variables of the airport-day data\n"
+                 f"{len(d):,} airport-days; each cell uses rows where both variables are present "
+                 f"({int(n.values.min()):,} to {int(n.values.max()):,})", fontsize=11)
+    fig.tight_layout()
+    for ext in ("png", "pdf"):
+        fig.savefig(FIGURES / f"09_corr_heatmap.{ext}", dpi=200)
+    plt.close(fig)
+    print("Wrote output/figures/09_corr_heatmap.png and .pdf")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,39 @@
+Order (strongest first),Variable 1,Variable 2,r,Rows used (n)
+1,Scheduled departures (flights) [flights_scheduled],Departures with an arrival result (flights) [flights_with_result],0.997,58534
+2,"Share late, 2 days before (proportion; times 100 for %) [share_late_lag2]","Average arrival delay, 2 days before (minutes) [mean_delay_lag2]",0.8858,58521
+3,Share of operated departures arriving 15+ minutes late (proportion; times 100 for %) [share_late],"Average arrival delay (minutes, early arrivals negative) [mean_delay]",0.8858,58521
+4,Scheduled departures (flights) [flights_scheduled],Departures arriving 15+ minutes late (flights) [n_late],0.7845,58534
+5,Share of operated departures arriving 15+ minutes late (proportion; times 100 for %) [share_late],Bad day (30% or more of operated departures late) [bad_day],0.7719,58521
+6,Departures with an arrival result (flights) [flights_with_result],Departures arriving 15+ minutes late (flights) [n_late],0.7664,58534
+7,Cancelled departures (flights) [flights_cancelled],Share of scheduled departures cancelled (proportion; times 100 for %) [cancel_share],0.695,58534
+8,"Average arrival delay (minutes, early arrivals negative) [mean_delay]",Bad day (30% or more of operated departures late) [bad_day],0.6708,58521
+9,"7-day average share late, ending 2 days before (proportion; times 100 for %) [share_late_7d_lag2]","Share late, 2 days before (proportion; times 100 for %) [share_late_lag2]",0.6133,58467
+10,Departures arriving 15+ minutes late (flights) [n_late],Share of operated departures arriving 15+ minutes late (proportion; times 100 for %) [share_late],0.5395,58521
+11,"7-day average share late, ending 2 days before (proportion; times 100 for %) [share_late_7d_lag2]","Average arrival delay, 2 days before (minutes) [mean_delay_lag2]",0.5087,58467
+12,Diverted departures (flights) [flights_diverted],Departures arriving 15+ minutes late (flights) [n_late],0.5071,58534
+13,Scheduled departures (flights) [flights_scheduled],Diverted departures (flights) [flights_diverted],0.5059,58534
+14,"Average arrival delay, 2 days before (minutes) [mean_delay_lag2]","Share of departures cancelled, 2 days before (proportion; times 100 for %) [cancel_share_lag2]",0.4974,58521
+15,"Average arrival delay (minutes, early arrivals negative) [mean_delay]",Share of scheduled departures cancelled (proportion; times 100 for %) [cancel_share],0.4969,58521
+16,Diverted departures (flights) [flights_diverted],Departures with an arrival result (flights) [flights_with_result],0.496,58534
+17,Departures arriving 15+ minutes late (flights) [n_late],"Average arrival delay (minutes, early arrivals negative) [mean_delay]",0.452,58521
+18,Cancelled departures (flights) [flights_cancelled],"Average arrival delay (minutes, early arrivals negative) [mean_delay]",0.4334,58521
+19,"Share late, 2 days before (proportion; times 100 for %) [share_late_lag2]","Share of departures cancelled, 2 days before (proportion; times 100 for %) [cancel_share_lag2]",0.4325,58521
+20,Share of operated departures arriving 15+ minutes late (proportion; times 100 for %) [share_late],Share of scheduled departures cancelled (proportion; times 100 for %) [cancel_share],0.4323,58521
+21,Departures arriving 15+ minutes late (flights) [n_late],Bad day (30% or more of operated departures late) [bad_day],0.4162,58521
+22,Cancelled departures (flights) [flights_cancelled],Departures arriving 15+ minutes late (flights) [n_late],0.3977,58534
+23,Share of operated departures arriving 15+ minutes late (proportion; times 100 for %) [share_late],"7-day average share late, ending 2 days before (proportion; times 100 for %) [share_late_7d_lag2]",0.3934,58456
+24,Cancelled departures (flights) [flights_cancelled],Share of operated departures arriving 15+ minutes late (proportion; times 100 for %) [share_late],0.3757,58521
+25,Bad day (30% or more of operated departures late) [bad_day],Share of scheduled departures cancelled (proportion; times 100 for %) [cancel_share],0.3255,58521
+26,Share of operated departures arriving 15+ minutes late (proportion; times 100 for %) [share_late],"Share late, 2 days before (proportion; times 100 for %) [share_late_lag2]",0.3088,58510
+27,"Average arrival delay (minutes, early arrivals negative) [mean_delay]","7-day average share late, ending 2 days before (proportion; times 100 for %) [share_late_7d_lag2]",0.3076,58456
+28,Bad day (30% or more of operated departures late) [bad_day],"7-day average share late, ending 2 days before (proportion; times 100 for %) [share_late_7d_lag2]",0.3039,58456
+29,Departures arriving 15+ minutes late (flights) [n_late],"7-day average share late, ending 2 days before (proportion; times 100 for %) [share_late_7d_lag2]",0.2843,58467
+30,Cancelled departures (flights) [flights_cancelled],Bad day (30% or more of operated departures late) [bad_day],0.2748,58521
+31,"7-day average share late, ending 2 days before (proportion; times 100 for %) [share_late_7d_lag2]","Share of departures cancelled, 2 days before (proportion; times 100 for %) [cancel_share_lag2]",0.2731,58467
+32,Scheduled departures (flights) [flights_scheduled],Cancelled departures (flights) [flights_cancelled],0.2634,58534
+33,Share of operated departures arriving 15+ minutes late (proportion; times 100 for %) [share_late],"Average arrival delay, 2 days before (minutes) [mean_delay_lag2]",0.2525,58510
+34,"Average arrival delay (minutes, early arrivals negative) [mean_delay]","Share late, 2 days before (proportion; times 100 for %) [share_late_lag2]",0.2429,58510
+35,Bad day (30% or more of operated departures late) [bad_day],"Share late, 2 days before (proportion; times 100 for %) [share_late_lag2]",0.2384,58510
+36,Share of scheduled departures cancelled (proportion; times 100 for %) [cancel_share],"Share of departures cancelled, 2 days before (proportion; times 100 for %) [cancel_share_lag2]",0.2314,58534
+37,"Average arrival delay (minutes, early arrivals negative) [mean_delay]","Average arrival delay, 2 days before (minutes) [mean_delay_lag2]",0.2189,58510
+38,Departures arriving 15+ minutes late (flights) [n_late],"Share late, 2 days before (proportion; times 100 for %) [share_late_lag2]",0.2047,58521

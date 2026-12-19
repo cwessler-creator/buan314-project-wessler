@@ -82,7 +82,7 @@ def main():
                        "Mean of ArrDelay over flights with a result, early arrivals negative; blank where flights_with_result is 0 (step 14)",
                        ["ArrDelay"], "Outcome. Includes the 376 in-scope arrivals more than 1 day late (plan step 9, kept)", None),
         "bad_day": ("Bad day (30% or more of operated departures late)", "", "0 or 1 (1 = share_late 0.30 or more)", "ArrDel15", "1 if share_late is 0.30 or more, 0 otherwise; blank where share_late is blank (step 15)",
-                    ["ArrDel15"], "Outcome (yes/no). Cutoff and the analyst's reason in documentation/wrangling_log.md, plan step 15",
+                    ["ArrDel15"], "Outcome (yes/no). Coded 0 and 1: 1 = share_late 0.30 or more (30% or more of operated departures arrived 15+ minutes late), 0 = share_late below 0.30; blank where share_late is blank. The only 0/1 variable in the processed file; included as 0/1 in the correlation matrix (scripts/09_explore.py). Cutoff and the analyst's reason in documentation/wrangling_log.md, plan step 15",
                     lambda: d.bad_day.dropna().isin([0, 1]) & (d.bad_day.dropna() == (d.share_late.dropna() >= 0.30 - 1e-12).astype(int))),
         "cancel_share": ("Share of scheduled departures cancelled (proportion; times 100 for %)", "proportion (0-1)", "0-1", "Cancelled", "flights_cancelled / flights_scheduled (step 15)", ["Cancelled"],
                          "Built for cancel_share_lag2", lambda: prop("cancel_share")),
