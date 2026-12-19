@@ -256,9 +256,9 @@ def heatmap(x, r, n, rows):
     cb.ax.tick_params(labelsize=7.5)
     cb.outline.set_visible(False)
     sl = dict(zip(cols, rr["share_late"]))
-    text = ("Share late has its strongest correlations with average delay (r = {:.2f}) and bad day ({:.2f}, by definition); "
-            "with earlier days, the strongest is the 7-day average ending 2 days before ({:.2f})."
-            ).format(sl["mean_delay"], sl["bad_day"], sl["share_late_7d_lag2"])
+    assert round(sl["share_late_7d_lag2"], 2) == 0.39 and round(sl["flights_scheduled"], 2) == 0.11  # numbers in the title
+    text = ("An airport's last 7 days of delays track its share late (r = 0.39) more closely than its traffic does "
+            "(r = 0.11)")  # the analyst's finding sentence
     fig.suptitle("\n".join(textwrap.wrap(text, 66)), x=0.01, ha="left", fontweight="bold")
     fig.tight_layout(rect=(0, 0.09, 1, 1))
     cap = ("Source: U.S. DOT Bureau of Transportation Statistics, Marketing Carrier On-Time Performance, via Kaggle \"Flight "
