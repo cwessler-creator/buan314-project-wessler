@@ -336,11 +336,13 @@ Status: **M** = matches as written; **R** = matches after rounding; **W** = stud
 | 328 | 08_next_steps | 6% | The first crew is assumed to prevent 10% of forecast late departures, the second 6%, and the third 3%. | M | output/tables/16_report_numbers.csv | 'Planning assumption: share prevented by the second crew', value = 6 (read from the Prescriptive statement in documentation/proposal.md) |
 | 329 | 08_next_steps | 3% | The first crew is assumed to prevent 10% of forecast late departures, the second 6%, and the third 3%. | M | output/tables/16_report_numbers.csv | 'Planning assumption: share prevented by the third crew', value = 3 (read from the Prescriptive statement in documentation/proposal.md) |
 | 330 | main | 314 | \title{BUAN 314 Final Project} | X | none needed | a name or label (Model 1/2, 45-degree line, course number), not a data result |
-| 331 | main | 1 | Caption: Model 1: estimated slopes for share late (58,456 airport-days; baselines Monday and January). | X | none needed | a name or label (Model 1/2, 45-degree line, course number), not a data result |
-| 332 | main | 58,456 | Caption: Model 1: estimated slopes for share late (58,456 airport-days; baselines Monday and January). | M | output/tables/13_share_late_fit.csv | Rows used = 58456 (same in 14_bad_day_fit.csv) |
-| 333 | main | 2 | Caption: Model 2: estimated slopes for the probability of a bad day (58,456 airport-days; baselines Monday and January). | X | none needed | a name or label (Model 1/2, 45-degree line, course number), not a data result |
-| 334 | main | 58,456 | Caption: Model 2: estimated slopes for the probability of a bad day (58,456 airport-days; baselines Monday and January). | M | output/tables/13_share_late_fit.csv | Rows used = 58456 (same in 14_bad_day_fit.csv) |
+| 331 | main | 20 | \date{December 20, 2026} | X | none needed | the report's date on the title page, not a data result |
+| 332 | main | 2026 | \date{December 20, 2026} | X | none needed | the report's date on the title page, not a data result |
+| 333 | main | 1 | Caption: Model 1: estimated slopes for share late (58,456 airport-days; baselines Monday and January). | X | none needed | a name or label (Model 1/2, 45-degree line, course number), not a data result |
+| 334 | main | 58,456 | Caption: Model 1: estimated slopes for share late (58,456 airport-days; baselines Monday and January). | M | output/tables/13_share_late_fit.csv | Rows used = 58456 (same in 14_bad_day_fit.csv) |
+| 335 | main | 2 | Caption: Model 2: estimated slopes for the probability of a bad day (58,456 airport-days; baselines Monday and January). | X | none needed | a name or label (Model 1/2, 45-degree line, course number), not a data result |
+| 336 | main | 58,456 | Caption: Model 2: estimated slopes for the probability of a bad day (58,456 airport-days; baselines Monday and January). | M | output/tables/13_share_late_fit.csv | Rows used = 58456 (same in 14_bad_day_fit.csv) |
 
-Counts: matches as written 165, matches after rounding 89, study rule in the wrangling log 52, no source in output/tables or the wrangling log 28, does not match its source 0, no source assigned yet 0, total 334.
+Counts: matches as written 165, matches after rounding 89, study rule in the wrangling log 52, no source in output/tables or the wrangling log 30, does not match its source 0, no source assigned yet 0, total 336.
 
 Numbers that do not match their source or have none assigned: none.

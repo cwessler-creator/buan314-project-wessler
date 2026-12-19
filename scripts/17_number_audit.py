@@ -102,6 +102,7 @@ def src(i, n):
     f, x, s = n["file"][:5], n["num"].rstrip(","), n["sent"]
     xs = x.replace("%", "")
     if f == "main.":
+        if "\\date" in s: return ("X", "none needed", "the report's date on the title page, not a data result")
         if x == "314": return S["label"]
         if x == "58,456": return S["58,456"]
         return S["label"]
