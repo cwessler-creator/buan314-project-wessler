@@ -257,8 +257,8 @@ def heatmap(x, r, n, rows):
     cb.outline.set_visible(False)
     sl = dict(zip(cols, rr["share_late"]))
     assert round(sl["share_late_7d_lag2"], 2) == 0.39 and round(sl["flights_scheduled"], 2) == 0.11  # numbers in the title
-    text = ("An airport's last 7 days of delays track its share late (r = 0.39) more closely than its traffic does "
-            "(r = 0.11)")  # the analyst's finding sentence
+    text = ("An airport's 7-day average share late, ending 2 days before, tracks its share late (r = 0.39) more closely "
+            "than its traffic does (r = 0.11)")  # the analyst's finding sentence
     fig.suptitle("\n".join(textwrap.wrap(text, 66)), x=0.01, ha="left", fontweight="bold")
     fig.tight_layout(rect=(0, 0.09, 1, 1))
     cap = ("Source: U.S. DOT Bureau of Transportation Statistics, Marketing Carrier On-Time Performance, via Kaggle \"Flight "
