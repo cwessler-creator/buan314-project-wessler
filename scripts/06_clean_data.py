@@ -139,33 +139,34 @@ def main():
     # 12. one row per airport per day (all airports, all dates, so history can reach back)
     n_flights = len(df)
     g = df.groupby(["origin", "flight_date"], observed=True)
-    day = pd.DataFrame({"flights_scheduled": g.size(), "n_cancelled": g.cancelled.sum(), "n_diverted": g.diverted.sum(),
-                        "n_with_result": g.arr_late15.count(), "n_late": g.arr_late15.sum(),
+    day = pd.DataFrame({"flights_scheduled": g.size(), "flights_cancelled": g.cancelled.sum(), "flights_diverted": g.diverted.sum(),
+                        "flights_with_result": g.arr_late15.count(), "n_late": g.arr_late15.sum(),
                         "delay_sum": g.arr_delay_min.sum(min_count=1)}).reset_index()
     check(12, "airport-days", len(day), 580_726)
     check(12, "flights in the airport-days", int(day.flights_scheduled.sum()), n_flights)
     record(12, "airport-days", n_flights, len(day),
-           "Grouped flights by origin and flight_date; created flights_scheduled, n_cancelled, n_diverted, n_with_result, n_late",
+           "Grouped flights by origin and flight_date; created flights_scheduled, flights_cancelled, flights_diverted, flights_with_result, n_late "
+           "(the three flights_ names replace n_cancelled, n_diverted, n_with_result at the analyst's request, 2026-12-18)",
            "Plan step 12, option A: the unit of analysis is the airport-day. Rows change unit (flights to airport-days); no flight is left out")
     in_scope_day = in_period(day.flight_date) & day.origin.isin(large)
 
     # 13-15. outcomes; missing where a day has no arrival result
     n = len(day)
-    has = day.n_with_result > 0
+    has = day.flights_with_result > 0
     check(13, "in-scope airport-days with no arrival result", int((in_scope_day & ~has).sum()), 13)
-    day["share_late"] = (day.n_late / day.n_with_result).where(has)
-    record(13, "airport-days", n, len(day), f"Created share_late = n_late / n_with_result; missing on {int((~has).sum()):,} "
+    day["share_late"] = (day.n_late / day.flights_with_result).where(has)
+    record(13, "airport-days", n, len(day), f"Created share_late = n_late / flights_with_result; missing on {int((~has).sum()):,} "
            f"airport-days with no arrival result ({int((in_scope_day & ~has).sum())} in scope)", "Plan step 13, option A")
-    day["mean_delay"] = (day.delay_sum / day.n_with_result).where(has)
+    day["mean_delay"] = (day.delay_sum / day.flights_with_result).where(has)
     day = day.drop(columns="delay_sum")
     check(14, "in-scope flights with an arrival delay", int((scope & df.arr_delay_min.notna()).sum()), 13_452_963)
     record(14, "airport-days", n, len(day), "Created mean_delay = average arr_delay_min, early arrivals negative; 0 values changed",
            "Plan step 14, option A")
     day["bad_day"] = (day.share_late >= BAD_DAY_CUTOFF - 1e-12).astype("Int64").where(has)
-    day["cancel_share"] = day.n_cancelled / day.flights_scheduled
+    day["cancel_share"] = day.flights_cancelled / day.flights_scheduled
     check(15, "bad days in scope", int(day.bad_day[in_scope_day].sum()), 8_931)
     record(15, "airport-days", n, len(day), "Created bad_day = 1 if share_late is 0.30 or more, 0 otherwise, missing where "
-           "share_late is missing; created cancel_share = n_cancelled / flights_scheduled (needed by step 16)",
+           "share_late is missing; created cancel_share = flights_cancelled / flights_scheduled (needed by step 16)",
            "Plan step 15, option A. Analyst's reason: \"I chose 30% because I think the manager should be alerted when a "
            "meaningful share of an airport's departures are significantly delayed, without warning them too frequently; at "
            "this threshold, only 15.3% of airport-days are flagged, making it a reasonable balance between catching major "
@@ -184,7 +185,7 @@ def main():
         s["origin"] = a
         parts.append(s)
     day = pd.concat(parts, ignore_index=True)
-    for c in ["flights_scheduled", "n_cancelled", "n_diverted", "n_with_result", "n_late"]:
+    for c in ["flights_scheduled", "flights_cancelled", "flights_diverted", "flights_with_result", "n_late"]:
         day[c] = day[c].astype("int64")
     day["bad_day"] = day.bad_day.astype("Int64")
     check(16, "airport-days after history", len(day), n)
@@ -228,13 +229,13 @@ def main():
         check(20, f"airport-days with a target in month {m}", int(months[m]), e)
     record(20, "airport-days", n, len(day), "Created year_month (yyyy-mm)", "Plan step 20, option B")
     check(21, "cancelled or diverted flights in kept airport-days",
-          int((day.n_cancelled + day.n_diverted).sum()) - int((scope & df.cancelled & df.diverted).sum()), 326_282)
+          int((day.flights_cancelled + day.flights_diverted).sum()) - int((scope & df.cancelled & df.diverted).sum()), 326_282)
     record(21, "airport-days", n, len(day), "flights_scheduled (from step 12) counts all scheduled flights, cancelled and "
            "diverted included; no new values", "Plan step 21, option A")
 
     # write
-    cols = ["origin", "flight_date", "year", "month", "year_month", "day_of_week", "flights_scheduled", "n_cancelled",
-            "n_diverted", "n_with_result", "n_late", "share_late", "mean_delay", "bad_day", "cancel_share",
+    cols = ["origin", "flight_date", "year", "month", "year_month", "day_of_week", "flights_scheduled", "flights_cancelled",
+            "flights_diverted", "flights_with_result", "n_late", "share_late", "mean_delay", "bad_day", "cancel_share",
             "share_late_7d_lag2", "share_late_lag2", "mean_delay_lag2", "cancel_share_lag2"]
     day = day[cols].sort_values(["origin", "flight_date"]).reset_index(drop=True)
     day["flight_date"] = day.flight_date.dt.date
