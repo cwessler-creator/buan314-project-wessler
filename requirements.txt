@@ -1,6 +1,7 @@
-# Python 3.11 or newer. Versions the project was run with (scripts/run_all.py, 2026-12-19).
-pandas==3.0.1
-numpy==2.4.3
-pyarrow==26.0.1
+# Python 3.11.5. Packages the project's scripts load, at the versions used; written by scripts/record_versions.py on 2026-12-19.
+# Restore with: python3 -m pip install -r requirements.txt
 matplotlib==3.10.8
+numpy==2.4.3
+pandas==3.0.1
+pyarrow==26.0.1
 scipy==1.17.1

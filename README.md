@@ -32,7 +32,7 @@
 ## Software
 
 - **Python 3.11 or newer** (run with 3.11.5). The project uses only Python.
-- Python packages, versions as run (listed in [requirements.txt](requirements.txt)): pandas 3.0.1, numpy 2.4.3, pyarrow 26.0.1, matplotlib 3.10.8, scipy 1.17.1.
+- Python packages, versions as run (listed in [requirements.txt](requirements.txt)): pandas 3.0.1, numpy 2.4.3, pyarrow 26.0.1, matplotlib 3.10.8, scipy 1.17.1. These are every package the scripts load; the full record, with the scripts that load each and how to restore them, is in [documentation/software_versions.txt](documentation/software_versions.txt), written by `scripts/record_versions.py`.
 - About 3 GB of free disk space (1.1 GB raw data plus the processed files).
 - The static report is LaTeX, compiled in Overleaf; the interactive report is one HTML file that opens in any web browser. Neither is needed to run the analysis.
 
@@ -56,7 +56,7 @@ Assumes only Python 3.11 or newer is installed. Commands are typed in a terminal
 | `requirements.txt` | Python packages and versions |
 | `data/raw/` | The six downloaded files, exactly as published; never edited; kept out of Git (written by step 01) |
 | `data/processed/` | Files the scripts build: the appended and de-duplicated flight tables (steps 02, 04), `airport_days.parquet`, the analysis file of 58,534 airport-days (step 06), and its CSV copy (step 09); kept out of Git |
-| `scripts/` | The numbered scripts, `figure_style.py` (shared figure style) and `run_all.py` (the master script) |
+| `scripts/` | The numbered scripts, `figure_style.py` (shared figure style), `run_all.py` (the master script) and `record_versions.py` (records Python and package versions) |
 | `output/tables/` | Every summary table, model table and check, named after the step that wrote it |
 | `output/figures/` | Report figures (PNG and PDF, 6.5 inches wide), named after the sub-question or model |
 | `documentation/` | Proposal, data provenance, data audit, cleaning plan, codebook, wrangling log, EDA plan, interactive plan, model plan, model interpretation, prompt log, postmortem |

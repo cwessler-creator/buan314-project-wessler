@@ -1,0 +1,27 @@
+Software versions used in this project
+Recorded 2026-12-19 by scripts/record_versions.py from the scripts in scripts/.
+
+Python: 3.11.5 (CPython)
+Operating system: Darwin 25.5.0 (arm64)
+
+Packages the scripts load (install these; versions as used):
+  matplotlib==3.10.8
+      imported as: matplotlib; loaded by: 09_explore.py, 11_figures.py, 13_model_share_late.py, 14_model_bad_day.py, figure_style.py
+  numpy==2.4.3
+      imported as: numpy; loaded by: 03_audit_raw_data.py, 05_cleaning_plan_counts.py, 06_clean_data.py, 08_validate.py, 09_explore.py, 10_alternative_checks.py, 11_figures.py, 12_predictor_candidates.py, 13_model_share_late.py, 14_model_bad_day.py, figure_style.py
+  pandas==3.0.1
+      imported as: pandas; loaded by: 03_audit_raw_data.py, 05_cleaning_plan_counts.py, 06_clean_data.py, 07_write_codebook.py, 08_validate.py, 09_explore.py, 10_alternative_checks.py, 11_figures.py, 12_predictor_candidates.py, 13_model_share_late.py, 14_model_bad_day.py, 15_case_predictions.py, figure_style.py
+  pyarrow==26.0.1
+      imported as: pyarrow; loaded by: 01_download_data.py, 02_append_flights.py, 03_audit_raw_data.py, 04_remove_duplicates.py, 05_cleaning_plan_counts.py, 06_clean_data.py, 07_write_codebook.py, 08_validate.py, 10_alternative_checks.py
+  scipy==1.17.1
+      imported as: scipy; loaded by: 13_model_share_late.py
+
+Part of Python itself, no install needed: ast, base64, csv, datetime, hashlib, html, importlib, io, itertools, json, pathlib, platform, re, shutil, stat, subprocess, sys, tempfile, textwrap, time, urllib, zipfile, zlib
+The project's own modules, in scripts/: figure_style
+
+How to restore them:
+Install Python 3.11.5 from python.org, then in the project folder run "python3 -m pip install -r
+requirements.txt", which installs exactly the package versions listed above. To keep them apart from other
+Python work on the same computer, first make and activate a fresh environment with "python3 -m venv .venv".
+
+requirements.txt in the project folder holds the same package lines in the form pip reads.
