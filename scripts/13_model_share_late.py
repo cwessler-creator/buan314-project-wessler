@@ -107,7 +107,9 @@ def figures(y, pred, resid, n, r2, rmse):
     ax.text(0.98, 0.03, f"R-squared = {r2:.3f}\nRMSE = {100 * rmse:.2f} percentage points\nn = {n:,}",
             transform=ax.transAxes, ha="right", va="bottom", fontsize=8,
             bbox=dict(facecolor="white", edgecolor=NEUTRAL["grid"]))
-    ax.set_title("Predicted against actual share late, model 1", loc="left", fontweight="bold")
+    # title: the analyst's wording (2026-12-19)
+    fig.suptitle("\n".join(textwrap.wrap("Model 1's predictions cover a much narrower range than the actual share late "
+                                         "(R-squared 0.20, 58,456 airport-days).", 66)), x=0.01, ha="left", fontweight="bold")
     fig.tight_layout(rect=(0, 0.07, 1, 1))
     caption(fig, rows)
     save_figure(fig, "fig_m1_predicted_vs_actual")
@@ -120,8 +122,9 @@ def figures(y, pred, resid, n, r2, rmse):
     ax.xaxis.set_major_formatter(PercentFormatter(1.0, decimals=0))
     ax.yaxis.set_major_formatter(lambda v, _: f"{100 * v:+.0f}" if v else "0")
     ax.legend(loc="upper left", frameon=False, fontsize=8)
-    ax.set_title("Prediction errors against predicted share late, model 1", loc="left",
-                 fontweight="bold")
+    # title: the analyst's wording (2026-12-19)
+    fig.suptitle("\n".join(textwrap.wrap("Model 1's largest errors are on airport-days that ran much later than "
+                                         "predicted (58,456 airport-days).", 66)), x=0.01, ha="left", fontweight="bold")
     fig.tight_layout(rect=(0, 0.07, 1, 1))
     caption(fig, rows)
     save_figure(fig, "fig_m1_errors_vs_predicted")

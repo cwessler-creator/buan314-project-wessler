@@ -280,11 +280,13 @@ def fig_q09(t):
         ax.plot(d.month - 1, d.mean_share_late_pct, color=color, linestyle=style, linewidth=2, marker="o", markersize=4.5,
                 label=f"{label} (n = {d.airport_days.sum():,})")
     hi, lo = tab.mean_share_late_pct.idxmax(), tab.mean_share_late_pct.idxmin()
-    for i, dy in ((hi, 9), (lo, -10)):
+    # highest month: label centred above the point; lowest month: label to the lower right of the point, so it
+    # stays clear of the "Same months compared" box in the lower left (analyst's fix, 2026-12-19)
+    for i, off, ha, va in ((hi, (0, 9), "center", "bottom"), (lo, (7, -3), "left", "top")):
         r = tab.loc[i]
         ax.annotate(f"{full[MONTHS[r.month - 1]]} {r.year}: {r.mean_share_late_pct:.1f}%\n(n = {r.airport_days:,})",
-                    (r.month - 1, r.mean_share_late_pct), xytext=(0, dy), textcoords="offset points", ha="center",
-                    va="bottom" if dy > 0 else "top", fontsize=8, fontweight="bold", color=NEUTRAL["text"],
+                    (r.month - 1, r.mean_share_late_pct), xytext=off, textcoords="offset points", ha=ha,
+                    va=va, fontsize=8, fontweight="bold", color=NEUTRAL["text"],
                     path_effects=[patheffects.withStroke(linewidth=3, foreground="white")])
     m = match.set_index(["months", "year"]).mean_share_late_pct
     n = match.set_index(["months", "year"]).airport_days

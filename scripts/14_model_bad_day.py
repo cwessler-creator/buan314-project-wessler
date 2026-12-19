@@ -75,7 +75,9 @@ def figure(p, y, n):
     ax.set_xlabel("Predicted probability of a bad day (not capped)")
     ax.set_ylabel("Share of the group's airport-days\nin each 0.02-wide bin (%)")
     ax.legend(loc="upper right", frameon=True, facecolor="white", edgecolor="white", framealpha=1, fontsize=8)
-    ax.set_title("Predicted probability of a bad day, by actual outcome, model 2", loc="left", fontweight="bold")
+    # title: the analyst's wording (2026-12-19)
+    fig.suptitle("\n".join(textwrap.wrap("Bad days got higher predicted probabilities than other days, but few reached "
+                                         "the 0.5 cutoff (369 of 8,922).", 66)), x=0.01, ha="left", fontweight="bold")
     fig.tight_layout(rect=(0, 0.08, 1, 1))
     text = (f"Rows: {n:,} airport-days with bad_day and all seven predictors (of 58,534). Each group's bars add to "
             f"100%. Dotted line: probability 0. Model: linear probability model (ordinary linear regression of the "
