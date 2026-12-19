@@ -51,9 +51,9 @@ Table~\ref{tab:codebook}.  % ANALYST: add any introduction you want here
 Table~\ref{tab:wrangling}.  % ANALYST: add any introduction you want here
 \input{tables/appendix_wrangling_log}
 
-\section{Model estimates}\label{app:models}
-% Moved here from sections/05_models.tex (the analyst's choice, 2026-12-19); the text there still refers to both tables.
-Tables~\ref{tab:est1} and~\ref{tab:est2}.  % ANALYST: add any introduction you want here
+\section{Model estimates and cases}\label{app:models}
+% Moved here from sections/05_models.tex (the analyst's choice, 2026-12-19); the text there still refers to all three tables.
+Tables~\ref{tab:est1}, \ref{tab:est2} and~\ref{tab:cases}.  % ANALYST: add any introduction you want here
 \begin{table}[htbp]
   \centering
   % caption: the analyst's wording (2026-12-19)
@@ -71,6 +71,15 @@ Tables~\ref{tab:est1} and~\ref{tab:est2}.  % ANALYST: add any introduction you w
   \small
   \input{tables/14_bad_day_estimates}
   % built by scripts/16_report_files.py from output/tables/14_bad_day_estimates.csv
+\end{table}
+\begin{table}[htbp]
+  \centering
+  % caption: the analyst's wording (2026-12-19)
+  \caption{Predictions from both models for the three cases.}
+  \label{tab:cases}
+  \small
+  \resizebox{\textwidth}{!}{\input{tables/15_case_predictions}}
+  % built by scripts/16_report_files.py from output/tables/15_case_predictions.csv
 \end{table}
 \clearpage
 
