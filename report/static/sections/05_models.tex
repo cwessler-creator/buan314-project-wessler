@@ -13,8 +13,8 @@ Model 1, share late: The first model predicts the percentage of late flights. It
 Table~\ref{tab:est1}.
 \begin{table}[htbp]
   \centering
-  % ANALYST: caption is a placeholder written by Claude; replace with your own wording.
-  \caption{Model 1 (share late): estimates, 58,456 airport-days.}
+  % caption: the analyst's wording (2026-12-19)
+  \caption{Model 1: estimated slopes for share late (58,456 airport-days; baselines Monday and January).}
   \label{tab:est1}
   \small
   \input{tables/13_share_late_estimates}
@@ -23,15 +23,15 @@ Table~\ref{tab:est1}.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{fig_m1_predicted_vs_actual}
-  % ANALYST: caption is a placeholder written by Claude; replace with your own wording.
-  \caption{Model 1: predicted against actual share late, 58,456 airport-days.}
+  % caption: the analyst's wording (2026-12-19)
+  \caption{Model 1: predicted against actual share late, with the 45-degree line (58,456 airport-days).}
   \label{fig:m1a}
 \end{figure}
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{fig_m1_errors_vs_predicted}
-  % ANALYST: caption is a placeholder written by Claude; replace with your own wording.
-  \caption{Model 1: prediction errors against predicted share late.}
+  % caption: the analyst's wording (2026-12-19)
+  \caption{Model 1: prediction errors against predicted share late (58,456 airport-days).}
   \label{fig:m1b}
 \end{figure}
 
@@ -40,8 +40,8 @@ Model 2, bad day (linear probability model): The second model predicts the likel
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{fig_m2_predicted_probability_by_actual}
-  % ANALYST: caption is a placeholder written by Claude; replace with your own wording.
-  \caption{Model 2: predicted probability of a bad day, by actual outcome.}
+  % caption: the analyst's wording (2026-12-19)
+  \caption{Model 2: predicted probability of a bad day for actual bad days and other days (58,456 airport-days).}
   \label{fig:m2}
 \end{figure}
 
@@ -49,8 +49,8 @@ Using a 0.5 cutoff, the model predicted that 595 airport-days would be bad days,
 Table~\ref{tab:est2}.
 \begin{table}[htbp]
   \centering
-  % ANALYST: caption is a placeholder written by Claude; replace with your own wording.
-  \caption{Model 2 at a cutoff of 0.5: predicted against actual bad days.}
+  % caption: the analyst's wording (2026-12-19)
+  \caption{Model 2 at a 0.5 cutoff: predicted against actual bad days (58,456 airport-days).}
   \label{tab:conf}
   \small
   \input{tables/14_bad_day_confusion}
@@ -58,8 +58,8 @@ Table~\ref{tab:est2}.
 \end{table}
 \begin{table}[htbp]
   \centering
-  % ANALYST: caption is a placeholder written by Claude; replace with your own wording.
-  \caption{Model 2 (bad day, linear probability model): estimates, 58,456 airport-days.}
+  % caption: the analyst's wording (2026-12-19)
+  \caption{Model 2: estimated slopes for the probability of a bad day (58,456 airport-days; baselines Monday and January).}
   \label{tab:est2}
   \small
   \input{tables/14_bad_day_estimates}
@@ -114,8 +114,8 @@ None of the predictor values used in these examples fall outside the range of th
 \end{itemize}
 \begin{table}[htbp]
   \centering
-  % ANALYST: caption is a placeholder written by Claude; replace with your own wording.
-  \caption{Predictions for three cases from both models.}
+  % caption: the analyst's wording (2026-12-19)
+  \caption{Predictions from both models for the three cases.}
   \label{tab:cases}
   \small
   \resizebox{\textwidth}{!}{\input{tables/15_case_predictions}}

@@ -7,8 +7,8 @@
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{fig_q04_share_late_vs_mean_delay}
-  % ANALYST: caption is a placeholder written by Claude; replace with your own wording.
-  \caption{Share late against average arrival delay, 58,521 airport-days.}
+  % caption: the analyst's wording (2026-12-19)
+  \caption{Share late against average arrival delay for each airport-day (58,521 airport-days).}
   \label{fig:q04}
 \end{figure}
 Figure~\ref{fig:q04}. Share late and average delay had a strong relationship with each other (r = 0.89, based on 58,521 airport-days). % source: [09_q04]
@@ -24,8 +24,8 @@ In other words, airports with more late flights would generally have longer dela
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{fig_q05_airports_share_late}
-  % ANALYST: caption is a placeholder written by Claude; replace with your own wording.
-  \caption{Share late by origin airport.}
+  % caption: the analyst's wording (2026-12-19)
+  \caption{Mean share late for the 10 highest and 10 lowest of the 74 airports, with the middle half of each airport's days.}
   \label{fig:q05}
 \end{figure}
 Figure~\ref{fig:q05}. The largest differences in late flights were between airports. EWR had the highest average share late at 28.51\%, while HNL had the lowest at 13.39\%. Both airports had 791 airport-days in the dataset. The middle 50\% of airport-days also varied quite a bit around each airport's average. % source: [09_q05]
@@ -36,8 +36,8 @@ However, some of these differences may also be related to which airlines operate
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{fig_q07_day_of_week}
-  % ANALYST: caption is a placeholder written by Claude; replace with your own wording.
-  \caption{Share late and average delay by day of the week.}
+  % caption: the analyst's wording (2026-12-19)
+  \caption{Mean share late and mean arrival delay by day of the week (58,521 airport-days).}
   \label{fig:q07}
 \end{figure}
 Figure~\ref{fig:q07}. Friday had the highest average share late at 21.47\% (8,362 airport-days), while Tuesday had the lowest at 17.37\% (8,433). Average delay was also lowest on Tuesdays at 3.37 minutes and highest on Thursdays at 7.78 minutes (8,360). % source: [09_q07]
@@ -46,8 +46,8 @@ Figure~\ref{fig:q07}. Friday had the highest average share late at 21.47\% (8,36
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{fig_q08_month}
-  % ANALYST: caption is a placeholder written by Claude; replace with your own wording.
-  \caption{Share late and average delay by month.}
+  % caption: the analyst's wording (2026-12-19)
+  \caption{Mean share late and mean arrival delay by month (58,521 airport-days).}
   \label{fig:q08}
 \end{figure}
 Figure~\ref{fig:q08}. June had the highest average share late at 23.49\% (6,660 airport-days), while September had the lowest at 13.39\% (4,435). It is important to note that June and July include data from three years, while the other months only include data from two years. % source: [09_q08]
@@ -56,8 +56,8 @@ Figure~\ref{fig:q08}. June had the highest average share late at 23.49\% (6,660 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{fig_q09_share_late_by_year_month}
-  % ANALYST: caption is a placeholder written by Claude; replace with your own wording.
-  \caption{Share late month by month, 2019 and June 2021 to July 2022.}
+  % caption: the analyst's wording (2026-12-19)
+  \caption{Mean share late for each of the 26 months in the study period, 2019 and June 2021 to July 2022.}
   \label{fig:q09}
 \end{figure}
 Figure~\ref{fig:q09}. Overall, the period from June 2021 through July 2022 had a higher percentage of late flights than 2019. The average share late was 20.65\% across 31,516 airport-days during the later period, compared to 18.29\% across 27,005 airport-days in 2019. The percentage of bad days was also higher, at 17.7\% compared to 12.4\%. % source: [09_q09b]
@@ -67,8 +67,8 @@ The difference was still present when comparing the same months across the two p
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{09_corr_heatmap}
-  % ANALYST: caption is a placeholder written by Claude; replace with your own wording.
-  \caption{Correlations among the outcomes and the day-before measures.}
+  % caption: the analyst's wording (2026-12-19)
+  \caption{Correlations among the outcomes and the measures known the day before (58,456 to 58,534 airport-days per pair).}
   \label{fig:heat}
 \end{figure}
 Figure~\ref{fig:heat}. Looking at the information available the day before, the seven-day average share late ending two days before had the strongest relationship with the current share late (r = 0.39). This was followed by share late two days before (0.31) and average delay two days before (0.25). Scheduled departures had a much weaker relationship (0.11). % source: [09_corr_matrix]

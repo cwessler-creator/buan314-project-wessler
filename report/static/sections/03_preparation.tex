@@ -15,9 +15,8 @@ Some of the main steps included:
   \item Information from previous days was calculated using the full timeline before removing any months. This was done so that June 2021 would still have the necessary historical information. The variables included the seven-day average share late ending two days before, along with share late, average delay, and share cancelled from two days before.
   \item Airport-days outside the study period were removed, reducing the dataset from 580,726 to 284,910 airport-days. After that, airport-days from the 312 airports averaging fewer than 50 scheduled departures per day were removed. This left 58,534 airport-days across 74 airports. % source: [wrangling log, plans 17-18]
 
-  \item Cancelled and diverted flights were still included when counting scheduled flights, but they were not included in the share late or average delay calculations because they did not have an arrival result. Unusual values were also kept as originally reported. These included 77 arrivals more than two hours early, 882 arrivals more than one day late, and 107 delays that did not match the recorded clock times. 
-% ANALYST: 77, 882 and 107 are counts over all five years (output/tables/05_cleaning_plan_counts.csv, rows 8-10).
-% In the study scope they are 0 arrivals over 2 hours early and 376 over one day late; the 107 has no in-scope count.
+  \item Cancelled and diverted flights were still included when counting scheduled flights, but they were not included in the share late or average delay calculations because they did not have an arrival result. Unusual values in the study data were also kept as originally reported: 376 arrivals more than one day late and 61 delays that did not match the recorded clock times; no arrival was more than two hours early. 
+% CHECKED: in-scope counts in output/tables/05_cleaning_plan_counts.csv, steps 8-10: 0 over 2 hours early, 376 over one day late, 61 clock-time mismatches.
 
 \end{itemize}
 
