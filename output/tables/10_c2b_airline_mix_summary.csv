@@ -1,0 +1,4 @@
+Measure,Airports (n),Value
+"Correlation r, actual vs expected-from-airline-mix share late, across airports",74,0.6476
+Spread (standard deviation) of actual share late across airports,74,0.0307
+Spread (standard deviation) of actual minus expected across airports,74,0.0242

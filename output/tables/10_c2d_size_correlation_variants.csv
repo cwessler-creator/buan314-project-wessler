@@ -1,0 +1,4 @@
+Version,Airports (n),r
+All airports (as q12b),74,0.3457
+"Without the 3 busiest (ORD, ATL, DFW)",71,0.3763
+"Rank correlation (Spearman), all airports",74,0.3899

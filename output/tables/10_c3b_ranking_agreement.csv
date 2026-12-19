@@ -1,0 +1,4 @@
+Measure,Airports (n),Value
+"Rank correlation (Spearman), arrival vs departure ranking",74,0.9201
+Airports in both top-10 lists,10,8.0
+Largest rank change (absolute),74,27.0
