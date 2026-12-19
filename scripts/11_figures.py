@@ -60,34 +60,55 @@ def show(table, name):
         print(table.to_string(index=False))
 
 
-def fig_q05(t):
+def fig_q05(t, shown=10):
+    """Ranked dot plot: the `shown` highest and lowest airports, each dot the airport's mean share late and each
+    line the middle half of its airport-days (25th-75th percentile); dashed line: mean of all airport-days."""
     g = t.groupby("origin", observed=True).share_late
     tab = pd.DataFrame({"origin": g.mean().index.astype(str), "airport_days": g.size().values,
-                        "mean_share_late": g.mean().values}).sort_values("mean_share_late", ascending=False).reset_index(drop=True)
+                        "mean_share_late": g.mean().values, "p25": g.quantile(0.25).values,
+                        "p75": g.quantile(0.75).values}).sort_values("mean_share_late", ascending=False).reset_index(drop=True)
     tab.insert(0, "rank", range(1, len(tab) + 1))
-    show(tab.assign(mean_share_late_pct=(100 * tab.mean_share_late).round(2)).drop(columns="mean_share_late"), "fig_q05")
-    fig, ax = plt.subplots(figsize=(REPORT_WIDTH, 10.5))
-    y = np.arange(len(tab))[::-1]
-    ax.hlines(y, 0, 100 * tab.mean_share_late, color=NEUTRAL["grid"], linewidth=1, zorder=1)
-    ax.scatter(100 * tab.mean_share_late, y, s=22, color="#444444", zorder=2)
-    for i in (0, len(tab) - 1):  # the comparison to see first: highest and lowest
-        ax.scatter(100 * tab.mean_share_late[i], y[i], s=70, facecolor="white", edgecolor="black", linewidth=1.6, zorder=3)
-        ax.annotate(f"{tab.origin[i]}: {100 * tab.mean_share_late[i]:.1f}% (n = {tab.airport_days[i]})",
-                    (100 * tab.mean_share_late[i], y[i]), xytext=(8, 0), textcoords="offset points", va="center",
-                    fontsize=9, fontweight="bold")
-    ax.set_yticks(y, tab.origin, fontsize=6.5)
-    ax.set_ylim(-1, len(tab))
-    ax.set_xlim(10, 32)
-    ax.xaxis.set_major_locator(MultipleLocator(2))
+    overall = 100 * t.share_late.mean()
+    show(tab.assign(mean_share_late_pct=(100 * tab.mean_share_late).round(2), p25_pct=(100 * tab.p25).round(2),
+                    p75_pct=(100 * tab.p75).round(2)).drop(columns=["mean_share_late", "p25", "p75"]), "fig_q05")
+    print(f"All airport-days: n = {len(t):,}, mean share late = {overall:.2f}%")
+    sel = pd.concat([tab.head(shown), tab.tail(shown)]).reset_index(drop=True)
+    y = np.r_[np.arange(2 * shown + 1, shown + 1, -1), np.arange(shown, 0, -1)]  # one empty row between the groups
+    ends = [0, len(sel) - 1]  # the comparison to see first: highest and lowest
+    dark, light = NEUTRAL["text"], "#8C8C8C"
+    fig, ax = plt.subplots(figsize=(REPORT_WIDTH, 6.0))
+    ax.hlines(y, 100 * sel.p25, 100 * sel.p75, color="#BDBDBD", linewidth=2.2, zorder=1)
+    ax.scatter(100 * sel.mean_share_late, y, s=34, color=[dark if i in ends else light for i in range(len(sel))],
+               edgecolor="none", zorder=3)
+    ax.axvline(overall, color=NEUTRAL["edge"], linestyle="--", linewidth=1, zorder=2)
+    for i in ends:
+        ax.annotate(f"{100 * sel.mean_share_late[i]:.1f}% (n = {sel.airport_days[i]})", (max(100 * sel.p75[i], overall + 0.3), y[i]),
+                    xytext=(6, 0), textcoords="offset points", va="center", fontsize=9, fontweight="bold", color=dark)
+    ax.set_yticks(y, [f"{o}  ({r})" for o, r in zip(sel.origin, sel["rank"])], fontsize=8.5)
+    for i, lab in enumerate(ax.get_yticklabels()):
+        if i in ends:
+            lab.set_fontweight("bold")
+    ax.text(1, shown + 1, f"... ranks {shown + 1}-{len(tab) - shown}: {len(tab) - 2 * shown} airports not shown ...",
+            va="center", fontsize=8, color="#555555", style="italic")
+    ax.set_ylim(0.3, 2 * shown + 1.7)
+    ax.set_xlim(0, np.ceil(100 * sel.p75.max() / 5) * 5 + 8)
+    ax.xaxis.set_major_locator(MultipleLocator(5))
     ax.xaxis.set_major_formatter(PercentFormatter(decimals=0))
-    ax.set_xlabel(f"Mean {SHARE_AXIS[0].lower() + SHARE_AXIS[1:]}")
-    ax.set_ylabel(f"{CB['origin']['label']} (ranked)")
+    ax.set_xlabel(SHARE_AXIS)
+    ax.set_ylabel(f"{CB['origin']['label']} (rank of 74)")
     ax.grid(axis="y", visible=False)
+    from matplotlib.lines import Line2D
+    ax.legend(handles=[Line2D([], [], marker="o", color=light, linestyle="none", markersize=6, label="Airport mean"),
+                       Line2D([], [], color="#BDBDBD", linewidth=2.2, label="Middle half of the airport's days"),
+                       Line2D([], [], color=NEUTRAL["edge"], linestyle="--", linewidth=1,
+                              label=f"All 74 airports: {overall:.1f}%")],
+              loc="center right", bbox_to_anchor=(1, 0.45), fontsize=7.5, frameon=True, framealpha=1, edgecolor="none")
     title(fig, "EWR had the highest share of late departures of 74 large airports and HNL the lowest (28.5% against "
                "13.4% of operated departures arriving 15+ minutes late, 791 airport-days each).", 70)
-    fig.tight_layout(rect=(0, 0.035, 1, 1))
-    caption(fig, f"Rows: {len(t):,} airport-days with an outcome (of 58,534); each airport-day counts once in its "
-                 f"airport's mean; {tab.airport_days.min()}-{tab.airport_days.max()} airport-days per airport.")
+    fig.tight_layout(rect=(0, 0.06, 1, 1))
+    caption(fig, f"Rows: the {2 * shown} airports shown cover {sel.airport_days.sum():,} airport-days; all 74 airports "
+                 f"cover {len(t):,} airport-days with an outcome (of 58,534). Each airport-day counts once. Middle half: "
+                 "25th to 75th percentile of the airport's daily share late.")
     save_figure(fig, "fig_q05_airports_share_late")
     return tab
 
