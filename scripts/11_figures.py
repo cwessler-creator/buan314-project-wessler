@@ -101,7 +101,7 @@ def fig_q05(t, shown=10):
     ax.legend(handles=[Line2D([], [], marker="o", color=light, linestyle="none", markersize=6, label="Airport mean"),
                        Line2D([], [], color="#BDBDBD", linewidth=2.2, label="Middle half of the airport's days"),
                        Line2D([], [], color=NEUTRAL["edge"], linestyle="--", linewidth=1,
-                              label=f"All 74 airports: {overall:.1f}%")],
+                              label=f"All airport-days: {overall:.1f}%")],
               loc="center right", bbox_to_anchor=(1, 0.45), fontsize=7.5, frameon=True, framealpha=1, edgecolor="none")
     title(fig, "EWR had the highest share of late departures of 74 large airports and HNL the lowest (28.5% against "
                "13.4% of operated departures arriving 15+ minutes late, 791 airport-days each).", 70)
