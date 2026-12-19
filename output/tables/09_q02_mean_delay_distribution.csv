@@ -1,0 +1,2 @@
+Variable,Airport-days (n),Mean,Standard deviation,Minimum,25th percentile,Median,75th percentile,Maximum,Airport-days below 0 minutes (count),Airport-days below 0 minutes (% of n),Airport-days above 60 minutes (count),Airport-days above 60 minutes (% of n)
+"Average arrival delay (minutes, early arrivals negative)",58521,5.9078,13.9669,-25.75,-2.5944,2.9444,10.6744,290.9091,21512,36.76,482,0.82

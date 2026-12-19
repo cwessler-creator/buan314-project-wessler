@@ -1,0 +1,13 @@
+Band of Share of operated departures arriving 15+ minutes late (proportion; times 100 for %),Airport-days (n),"Mean: Average arrival delay (minutes, early arrivals negative)","Median: Average arrival delay (minutes, early arrivals negative)",Fewer than 30 rows
+0.0 to under 0.1,10804,-6.55,-6.48,no
+0.1 to under 0.2,24960,1.04,0.58,no
+0.2 to under 0.3,13826,10.17,9.03,no
+0.3 to under 0.4,5352,19.73,17.99,no
+0.4 to under 0.5,2098,31.22,29.07,no
+0.5 to under 0.6,871,42.44,39.47,no
+0.6 to under 0.7,375,56.24,52.69,no
+0.7 to under 0.8,133,74.95,69.25,no
+0.8 to under 0.9,74,99.04,89.9,no
+0.9 to under 1.0,23,131.22,136.52,yes
+exactly 1.0,5,97.76,86.8,yes
+"All airport-days: correlation r between Share of operated departures arriving 15+ minutes late (proportion; times 100 for %) and Average arrival delay (minutes, early arrivals negative) = 0.8858",58521,,,no

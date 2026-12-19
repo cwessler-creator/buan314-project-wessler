@@ -1,0 +1,3 @@
+Period,Airport-days (n),Mean: Share of operated departures arriving 15+ minutes late (proportion; times 100 for %),Median: Share of operated departures arriving 15+ minutes late (proportion; times 100 for %),"Mean: Average arrival delay (minutes, early arrivals negative)",Bad days (count): Bad day (30% or more of operated departures late),Bad days (% of n): Bad day (30% or more of operated departures late),Fewer than 30 rows
+2019,27005,0.1829,0.1567,4.9,3340,12.4,no
+June 2021 to July 2022,31516,0.2065,0.1816,6.78,5591,17.7,no

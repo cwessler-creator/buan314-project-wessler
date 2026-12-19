@@ -1,0 +1,8 @@
+Day of Week,Day,Airport-days (n),Mean: Share of operated departures arriving 15+ minutes late (proportion; times 100 for %),Median: Share of operated departures arriving 15+ minutes late (proportion; times 100 for %),"Mean: Average arrival delay (minutes, early arrivals negative)",Bad days (count): Bad day (30% or more of operated departures late),Bad days (% of n): Bad day (30% or more of operated departures late),Fewer than 30 rows
+1,Monday,8286,0.2018,0.1746,6.9,1327,16.0,no
+2,Tuesday,8433,0.1737,0.1458,3.37,959,11.4,no
+3,Wednesday,8361,0.1783,0.1531,3.92,1035,12.4,no
+4,Thursday,8360,0.211,0.184,7.78,1504,18.0,no
+5,Friday,8362,0.2147,0.1901,7.67,1501,18.0,no
+6,Saturday,8358,0.1836,0.1562,4.84,1172,14.0,no
+7,Sunday,8361,0.2064,0.1818,6.9,1433,17.1,no

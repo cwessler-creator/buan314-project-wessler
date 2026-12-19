@@ -1,0 +1,13 @@
+Month,Years included,Airport-days (n),Mean: Share of operated departures arriving 15+ minutes late (proportion; times 100 for %),Median: Share of operated departures arriving 15+ minutes late (proportion; times 100 for %),"Mean: Average arrival delay (minutes, early arrivals negative)",Bad days (count): Bad day (30% or more of operated departures late),Bad days (% of n): Bad day (30% or more of operated departures late),Fewer than 30 rows
+1,2,4585,0.1909,0.1489,4.6,764,16.7,no
+2,2,4143,0.2095,0.1765,6.67,767,18.5,no
+3,2,4588,0.1888,0.1587,4.83,659,14.4,no
+4,2,4440,0.1979,0.1667,6.42,715,16.1,no
+5,2,4588,0.1989,0.1784,6.65,654,14.3,no
+6,3,6660,0.2349,0.2174,10.57,1469,22.1,no
+7,3,6881,0.2221,0.2024,9.41,1385,20.1,no
+8,2,4585,0.2101,0.1884,8.07,804,17.5,no
+9,2,4435,0.1339,0.1184,-0.09,180,4.1,no
+10,2,4588,0.1694,0.1438,2.98,448,9.8,no
+11,2,4440,0.1453,0.1272,0.24,213,4.8,no
+12,2,4588,0.2122,0.183,6.41,873,19.0,no
