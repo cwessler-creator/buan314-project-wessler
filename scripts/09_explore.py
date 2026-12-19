@@ -13,7 +13,8 @@ spreadsheet. Changes no data.
 - Correlation matrix (Pearson r) of every numeric column, bad_day (0/1) included; each cell uses the rows
   where both variables are present. Saved as 09_corr_matrix.csv, rows used per cell in
   09_corr_rows_used.csv, pairs with |r| >= 0.2 in 09_corr_pairs_0.2.csv, and a heat map in
-  output/figures/09_corr_heatmap.png and .pdf (color scale centered on 0, from -1 to 1).
+  output/figures/09_corr_heatmap.png and .pdf (project style, 6.5 inches wide, color scale centered on 0, from -1
+  to 1; 12 of the 16 variables, each pair once; see HEAT_VARS for what is left out and why).
 
 Run from the project folder:  python3 scripts/09_explore.py
 """
@@ -194,26 +195,83 @@ def correlations(d):
     print(f"correlation matrix: {len(num)} variables; processed rows {len(d):,}; rows used per cell "
           f"{int(n.values.min()):,} to {int(n.values.max()):,}; rows with every variable present {int(x.notna().all(axis=1).sum()):,}")
 
-    FIGURES.mkdir(parents=True, exist_ok=True)
-    fig, ax = plt.subplots(figsize=(15, 13))
-    im = ax.imshow(r.values, cmap="RdBu_r", vmin=-1, vmax=1)  # blue negative, white 0, red positive
-    names = ["\n".join(textwrap.wrap(L[c], 34)) for c in num]
-    ax.set_xticks(range(len(num)), names, rotation=90, fontsize=7.5)
-    ax.set_yticks(range(len(num)), names, fontsize=7.5)
-    for i in range(len(num)):
-        for j in range(len(num)):
-            v = r.iloc[i, j]
-            ax.text(j, i, f"{v:.2f}", ha="center", va="center", fontsize=7, color="white" if abs(v) > 0.6 else "black")
-    cb = fig.colorbar(im, ax=ax, fraction=0.04, pad=0.02)
-    cb.set_label("Pearson correlation r (0 = no straight-line relationship)")
-    ax.set_title(f"Correlations between the numeric variables of the airport-day data\n"
-                 f"{len(d):,} airport-days; each cell uses rows where both variables are present "
-                 f"({int(n.values.min()):,} to {int(n.values.max()):,})", fontsize=11)
-    fig.tight_layout()
-    for ext in ("png", "pdf"):
-        fig.savefig(FIGURES / f"09_corr_heatmap.{ext}", dpi=200)
+    heatmap(x, r, n, len(d))
+
+
+# Heat map: the full matrix above is saved as tables; the figure shows 12 of the 16 variables. Left out:
+# year, month and day_of_week (categories stored as numbers; r would treat them as straight-line scales; figures
+# 7, 8 and 9 show them by category) and flights_with_result (r = 1.00 with flights_scheduled: almost every
+# scheduled departure gets a result). Order: outcomes, same-day cancellations, earlier days, counts.
+HEAT_VARS = [("share_late", "Share late"), ("bad_day", "Bad day (0/1)"), ("mean_delay", "Average delay"),
+             ("cancel_share", "Share cancelled"), ("share_late_lag2", "Share late, 2 days before"),
+             ("share_late_7d_lag2", "7-day average share late,\nto 2 days before"),
+             ("mean_delay_lag2", "Average delay, 2 days before"), ("cancel_share_lag2", "Share cancelled, 2 days before"),
+             ("flights_scheduled", "Scheduled departures"), ("flights_cancelled", "Cancelled departures"),
+             ("flights_diverted", "Diverted departures"), ("n_late", "Late departures (count)")]
+# pairs where one variable is computed from the other: marked with a dagger
+BY_DEFINITION = {("share_late", "bad_day"), ("share_late", "n_late"), ("cancel_share", "flights_cancelled"),
+                 ("share_late_lag2", "share_late_7d_lag2")}
+
+
+def heatmap(x, r, n, rows):
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from figure_style import NEUTRAL, REPORT_WIDTH, apply_style, save_figure
+    apply_style("report")
+    plt.rcParams["savefig.bbox"] = "standard"  # keep the saved width at exactly 6.5 inches
+    cols = [c for c, _ in HEAT_VARS]
+    rr, nn = r.loc[cols, cols], n.loc[cols, cols]
+    k = len(cols)
+    lower = np.tril(np.ones((k, k), bool), -1)  # each pair once, below the diagonal
+    shown = [(cols[i], cols[j], rr.iloc[i, j], int(nn.iloc[i, j])) for i in range(k) for j in range(k) if lower[i, j]]
+    print(f"heat map: {k} variables, {len(shown)} pairs, rows used per cell "
+          f"{min(p[3] for p in shown):,} to {max(p[3] for p in shown):,}")
+    out = pd.DataFrame([{"Row": a, "Column": b, "r": round(v, 4), "Rows used (n)": m,
+                         "By definition": "yes" if (a, b) in BY_DEFINITION or (b, a) in BY_DEFINITION else "no"} for a, b, v, m in shown])
+    with pd.option_context("display.width", 200, "display.max_rows", 100):
+        print(out.to_string(index=False))
+    fig, ax = plt.subplots(figsize=(REPORT_WIDTH, 6.6))
+    im = ax.imshow(np.where(lower, rr.values, np.nan), cmap="RdBu_r", vmin=-1, vmax=1)
+    for i in range(k):
+        for j in range(i):
+            v = rr.iloc[i, j]
+            mark = "\u2020" if (cols[i], cols[j]) in BY_DEFINITION or (cols[j], cols[i]) in BY_DEFINITION else ""
+            ax.text(j, i, f"{v:.2f}{mark}", ha="center", va="center", fontsize=7,
+                    color="white" if abs(v) > 0.6 else NEUTRAL["text"])
+    names = [lab for _, lab in HEAT_VARS]
+    ax.set_yticks(range(1, k), names[1:], fontsize=7.5)
+    ax.set_xticks(range(k - 1), names[:-1], rotation=45, ha="right",
+                  rotation_mode="anchor", fontsize=7.5)
+    ax.set_xlim(-0.5, k - 1.5)
+    ax.set_ylim(k - 0.5, 0.5)
+    ax.grid(False)
+    for side in ("left", "bottom"):
+        ax.spines[side].set_visible(False)
+    ax.tick_params(length=0)
+    for g in (1, 3, 4, 8):  # thin white lines between the groups: outcomes | same-day | earlier days | counts
+        ax.axhline(g - 0.5 if g > 0 else 0, color="white", linewidth=2.5)
+        ax.axvline(g - 0.5, color="white", linewidth=2.5)
+    cb = fig.colorbar(im, ax=ax, fraction=0.035, pad=0.02, ticks=[-1, -0.5, 0, 0.5, 1])
+    cb.set_label("Correlation r (0 = no straight-line relationship)", fontsize=8)
+    cb.ax.tick_params(labelsize=7.5)
+    cb.outline.set_visible(False)
+    sl = dict(zip(cols, rr["share_late"]))
+    text = ("Share late has its strongest correlations with average delay (r = {:.2f}) and bad day ({:.2f}, by definition); "
+            "with earlier days, the strongest is the 7-day average ending 2 days before ({:.2f})."
+            ).format(sl["mean_delay"], sl["bad_day"], sl["share_late_7d_lag2"])
+    fig.suptitle("\n".join(textwrap.wrap(text, 66)), x=0.01, ha="left", fontweight="bold")
+    fig.tight_layout(rect=(0, 0.09, 1, 1))
+    cap = ("Source: U.S. DOT Bureau of Transportation Statistics, Marketing Carrier On-Time Performance, via Kaggle \"Flight "
+           "Status Prediction\" (R. Mulla, version 4); processed file data/processed/airport_days.parquet. "
+           f"Rows: {rows:,} airport-days; each cell uses the rows where both variables are present "
+           f"({min(p[3] for p in shown):,} to {max(p[3] for p in shown):,}). Pearson r. \u2020 = true by definition (one variable "
+           "is computed from the other). Not shown: year, month and day of week (categories, see figures 7-9) and "
+           "departures with an arrival result (r = 1.00 with scheduled departures); all 16 variables are in "
+           "output/tables/09_corr_matrix.csv. Labels shortened from the codebook.")
+    fig.text(0.01, 0.005, "\n".join(textwrap.wrap(cap, 125)), ha="left", va="bottom", fontsize=6.5, color="#555555")
+    save_figure(fig, "09_corr_heatmap")
     plt.close(fig)
-    print("Wrote output/figures/09_corr_heatmap.png and .pdf")
+
 
 
 if __name__ == "__main__":
