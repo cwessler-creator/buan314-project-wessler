@@ -1,0 +1,114 @@
+Run started 2026-12-19 14:21:29 with Python 3.11.5; 16 steps.
+[ 1/16] 01_download_data.py ...
+        done in 8.2 s
+[ 2/16] 02_append_flights.py ...
+        done in 6.3 s
+[ 3/16] 03_audit_raw_data.py ...
+        done in 56.5 s
+[ 4/16] 04_remove_duplicates.py ...
+        done in 26.7 s
+[ 5/16] 05_cleaning_plan_counts.py ...
+        done in 14.5 s
+[ 6/16] 06_clean_data.py ...
+        done in 29.2 s
+[ 7/16] 07_write_codebook.py ...
+        done in 0.5 s
+[ 8/16] 08_validate.py ...
+        done in 0.3 s
+[ 9/16] figure_style.py ...
+        done in 0.9 s
+[10/16] 09_explore.py ...
+        done in 1.3 s
+[11/16] 10_alternative_checks.py ...
+        done in 6.1 s
+[12/16] 11_figures.py ...
+        done in 1.5 s
+[13/16] 12_predictor_candidates.py ...
+        done in 0.4 s
+[14/16] 13_model_share_late.py ...
+        done in 2.4 s
+[15/16] 14_model_bad_day.py ...
+        done in 1.4 s
+[16/16] 15_case_predictions.py ...
+        done in 1.1 s
+
+All 16 steps finished in 2.6 minutes (157 s).
+Files written or changed by this run (78):
+  data/processed/airport_days.csv
+  data/processed/airport_days.parquet
+  data/processed/flights_2018_2022.parquet
+  data/processed/flights_2018_2022_dedup.parquet
+  docs/figure_colors.css
+  docs/figure_colors.json
+  documentation/codebook.md
+  documentation/data_audit.md
+  documentation/data_provenance.md
+  documentation/wrangling_log.md
+  output/figures/00_style_sample.pdf
+  output/figures/00_style_sample.png
+  output/figures/09_corr_heatmap.pdf
+  output/figures/09_corr_heatmap.png
+  output/figures/fig_m1_errors_vs_predicted.pdf
+  output/figures/fig_m1_errors_vs_predicted.png
+  output/figures/fig_m1_predicted_vs_actual.pdf
+  output/figures/fig_m1_predicted_vs_actual.png
+  output/figures/fig_m2_predicted_probability_by_actual.pdf
+  output/figures/fig_m2_predicted_probability_by_actual.png
+  output/figures/fig_q04_share_late_vs_mean_delay.pdf
+  output/figures/fig_q04_share_late_vs_mean_delay.png
+  output/figures/fig_q05_airports_share_late.pdf
+  output/figures/fig_q05_airports_share_late.png
+  output/figures/fig_q07_day_of_week.pdf
+  output/figures/fig_q07_day_of_week.png
+  output/figures/fig_q08_month.pdf
+  output/figures/fig_q08_month.png
+  output/figures/fig_q09_share_late_by_year_month.pdf
+  output/figures/fig_q09_share_late_by_year_month.png
+  output/tables/01_first_five_rows.csv
+  output/tables/04_duplicates_kept_and_removed.csv
+  output/tables/05_cleaning_plan_counts.csv
+  output/tables/06_cleaning_steps.csv
+  output/tables/09_corr_matrix.csv
+  output/tables/09_corr_pairs_0.2.csv
+  output/tables/09_corr_rows_used.csv
+  output/tables/09_q01_share_late_distribution.csv
+  output/tables/09_q02_mean_delay_distribution.csv
+  output/tables/09_q03_bad_day_frequency.csv
+  output/tables/09_q04_share_late_vs_mean_delay.csv
+  output/tables/09_q05_airports_by_share_late.csv
+  output/tables/09_q06_airports_by_mean_delay.csv
+  output/tables/09_q07_by_day_of_week.csv
+  output/tables/09_q08_by_month.csv
+  output/tables/09_q09a_by_year_month.csv
+  output/tables/09_q09b_by_period.csv
+  output/tables/09_q10_airport_by_day_of_week.csv
+  output/tables/09_q11a_airport_by_month.csv
+  output/tables/09_q11b_worst_month_per_airport.csv
+  output/tables/09_q12a_airport_size_vs_share_late.csv
+  output/tables/09_q12b_size_correlation.csv
+  output/tables/10_c1a_same_month_by_period.csv
+  output/tables/10_c1b_matched_months_by_period.csv
+  output/tables/10_c1c_by_month_2019_only.csv
+  output/tables/10_c2a_airline_mix_by_airport.csv
+  output/tables/10_c2b_airline_mix_summary.csv
+  output/tables/10_c2c_same_airlines_ord_atl.csv
+  output/tables/10_c2d_size_correlation_variants.csv
+  output/tables/10_c3a_departure_vs_arrival_ranking.csv
+  output/tables/10_c3b_ranking_agreement.csv
+  output/tables/10_c3c_weighted_day_of_week.csv
+  output/tables/10_c3d_weighted_month.csv
+  output/tables/12_candidate_pairs.csv
+  output/tables/12_categorical_candidates.csv
+  output/tables/12_numeric_candidates.csv
+  output/tables/13_share_late_check_rows.csv
+  output/tables/13_share_late_equation.txt
+  output/tables/13_share_late_estimates.csv
+  output/tables/13_share_late_fit.csv
+  output/tables/14_bad_day_coding_check.csv
+  output/tables/14_bad_day_confusion.csv
+  output/tables/14_bad_day_equation.txt
+  output/tables/14_bad_day_estimates.csv
+  output/tables/14_bad_day_fit.csv
+  output/tables/15_case_predictions.csv
+  output/tables/15_case_range_check.csv
+  output/tables/figure_palette_check.csv
