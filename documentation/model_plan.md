@@ -9,7 +9,7 @@ Choices made by the analyst on 2026-12-18, saved before any model is fitted. Evi
 | 1 | share_late (share of operated departures arriving 15+ minutes late, 0 to 1) | Ordinary linear regression | 58,456 airport-days |
 | 2 | bad_day (1 if share_late is 0.30 or more, else 0) | Linear probability model (ordinary linear regression on a 0/1 target) | 58,456 airport-days (8,922 bad days) |
 
-Rows: the 58,456 airport-days where the target and all seven predictors are present. No rows are removed from data/processed/airport_days.parquet (58,534 rows); the 78 left out of the fits are 13 with no outcome and 65 with no 7-day average. Approved by the analyst 2026-12-18; recorded in documentation/wrangling_log.md.
+Rows: the 58,456 airport-days where the target and all seven predictors are present. No rows are removed from data/processed/airport_days.parquet (58,534 rows); the 78 left out of the fits are 13 with no outcome and 65 with an outcome but a missing history measure (all 65 lack the 7-day average). Approved by the analyst 2026-12-18; recorded in documentation/wrangling_log.md.
 
 ## Predictors (the same seven in both models)
 
