@@ -29,6 +29,6 @@ Left out by the analyst: origin ("because my statement does not name it"). Also 
 
 Known overlap: share_late_lag2 and mean_delay_lag2, r = 0.8858 (58,521 rows; output/tables/12_candidate_pairs.csv). Kept by the analyst's choice.
 
-Open for the analyst: which day and which month are the baseline categories (each category's coefficient is read against it). Not yet chosen.
+Baseline categories (chosen by the analyst 2026-12-18): Monday (day_of_week = 1) and January (month = 1). Each other day's and month's coefficient is read as the difference from Monday or from January, with the other predictors held the same.
 
 Status: nothing fitted.
