@@ -103,6 +103,7 @@ def src(i, n):
     xs = x.replace("%", "")
     if f == "main.":
         if "\\date" in s: return ("X", "none needed", "the report's date on the title page, not a data result")
+        if x == "21" and "data-cleaning steps" in s: return ("M", WL, "rows Plan 1 to Plan 21 (21 steps; same in 06_cleaning_steps.csv)")
         if x == "314": return S["label"]
         if x == "58,456": return S["58,456"]
         return S["label"]

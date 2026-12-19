@@ -342,7 +342,8 @@ Status: **M** = matches as written; **R** = matches after rounding; **W** = stud
 | 334 | main | 58,456 | Caption: Model 1: estimated slopes for share late (58,456 airport-days; baselines Monday and January). | M | output/tables/13_share_late_fit.csv | Rows used = 58456 (same in 14_bad_day_fit.csv) |
 | 335 | main | 2 | Caption: Model 2: estimated slopes for the probability of a bad day (58,456 airport-days; baselines Monday and January). | X | none needed | a name or label (Model 1/2, 45-degree line, course number), not a data result |
 | 336 | main | 58,456 | Caption: Model 2: estimated slopes for the probability of a bad day (58,456 airport-days; baselines Monday and January). | M | output/tables/13_share_late_fit.csv | Rows used = 58456 (same in 14_bad_day_fit.csv) |
+| 337 | main | 21 | These included selecting the decision-maker and developing the three problem statements, changing the unit of analysis from individual flights to airport-days, making the decisions for each of the 21 data-cleaning steps, creating the exploration plan, deciding what I expected to find before analyzing the data, identifying issues to address in each figure, and selecting the seven predictors and expected direction of their relationships before fitting the models. | M | documentation/wrangling_log.md | rows Plan 1 to Plan 21 (21 steps; same in 06_cleaning_steps.csv) |
 
-Counts: matches as written 165, matches after rounding 89, study rule in the wrangling log 52, no source in output/tables or the wrangling log 30, does not match its source 0, no source assigned yet 0, total 336.
+Counts: matches as written 166, matches after rounding 89, study rule in the wrangling log 52, no source in output/tables or the wrangling log 30, does not match its source 0, no source assigned yet 0, total 337.
 
 Numbers that do not match their source or have none assigned: none.
