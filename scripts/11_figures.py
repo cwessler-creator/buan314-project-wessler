@@ -15,6 +15,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from matplotlib import patheffects
 from matplotlib.ticker import MultipleLocator, PercentFormatter
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -113,46 +114,11 @@ def fig_q05(t, shown=10):
     return tab
 
 
-def two_panel(t, key, labels, highlight, name, finding, xlabel):
-    g = t.groupby(key)
-    tab = pd.DataFrame({key: g.size().index, "airport_days": g.size().values,
-                        "mean_share_late_pct": (100 * g.share_late.mean()).round(2).values,
-                        "mean_delay_min": g.mean_delay.mean().round(2).values})
-    tab.insert(1, "label", [labels[k - 1] for k in tab[key]])
-    show(tab, name)
-    fig, axes = plt.subplots(2, 1, figsize=(REPORT_WIDTH, 6.2), sharex=True)
-    x = np.arange(len(tab))
-    for ax, col, ylab in [(axes[0], "mean_share_late_pct", "Mean share late (%)"), (axes[1], "mean_delay_min", "Mean delay (min)")]:
-        v = tab[col].values
-        ax.vlines(x, min(0, v.min()), v, color=NEUTRAL["grid"], linewidth=1.2, zorder=1)
-        ax.scatter(x, v, s=36, color="#444444", zorder=2)
-        for k in highlight:  # the comparison to see first
-            i = list(tab[key]).index(k)
-            ax.scatter(x[i], v[i], s=90, facecolor="white", edgecolor="black", linewidth=1.6, zorder=3)
-            ax.annotate(f"{v[i]:.1f}%" if "pct" in col else f"{v[i]:.2f} min", (x[i], v[i]), xytext=(0, 9), textcoords="offset points",
-                        ha="center", fontsize=9, fontweight="bold")
-        ax.set_ylabel(ylab)
-        ax.grid(axis="x", visible=False)
-        ax.set_ylim(min(0, v.min()) - 0.5 if v.min() < 0 else 0, v.max() * 1.18)
-        if v.min() < 0:
-            ax.axhline(0, color=NEUTRAL["edge"], linewidth=0.8)
-    axes[0].set_title(SHARE_AXIS, fontsize=9.5)
-    axes[1].set_title(DELAY_AXIS, fontsize=9.5)
-    axes[1].set_xticks(x, tab.label)
-    axes[1].set_xlabel(xlabel)
-    title(fig, finding)
-    fig.tight_layout(rect=(0, 0.075, 1, 1))
-    caption(fig, f"Rows: {len(t):,} airport-days with an outcome (of 58,534); "
-                 f"{tab.airport_days.min():,}-{tab.airport_days.max():,} airport-days per {xlabel.split(' (')[0].lower()}; "
-                 "each airport-day counts once." + (" June and July cover three years, the other months two." if key == "month" else ""))
-    save_figure(fig, name)
-    return tab
-
-
-def two_panel_spread(t, key, labels, highlight, name, finding, xlabel):
+def two_panel_spread(t, key, labels, highlight, name, finding, xlabel, show_years=False, note=None, label_above=False):
     """Dot chart, one panel per outcome: each dot is the group mean, each bar the middle half of the group's
     airport-days (25th-75th percentile), the dashed line the mean of all airport-days. highlight maps each outcome
-    column to the group keys the title names; those get a darker dot and a bold value label."""
+    column to the group keys the title names; those get a darker dot and a bold value label. show_years writes under
+    each group the years its airport-days come from; note maps (column, key) to extra text for a value label."""
     g = t.groupby(key)
     tab = pd.DataFrame({key: g.size().index, "airport_days": g.size().values,
                         "mean_share_late_pct": (100 * g.share_late.mean()).round(2).values,
@@ -162,6 +128,9 @@ def two_panel_spread(t, key, labels, highlight, name, finding, xlabel):
                         "p25_delay_min": g.mean_delay.quantile(0.25).round(2).values,
                         "p75_delay_min": g.mean_delay.quantile(0.75).round(2).values})
     tab.insert(1, "label", [labels[k - 1] for k in tab[key]])
+    years = t.groupby(key).year.apply(lambda y: " ".join(str(v) for v in sorted(y.unique())))
+    if show_years:
+        tab["years"] = years.values
     show(tab, name)
     overall = {"share": 100 * t.share_late.mean(), "delay": t.mean_delay.mean()}
     print(f"All airport-days: n = {len(t):,}, mean share late = {overall['share']:.2f}%, mean delay = {overall['delay']:.2f} min")
@@ -177,9 +146,15 @@ def two_panel_spread(t, key, labels, highlight, name, finding, xlabel):
         ax.scatter(x, v, s=40, color=[dark if i in marked else light for i in range(len(x))], edgecolor="none", zorder=3)
         ax.axhline(overall[kind], color=NEUTRAL["edge"], linestyle="--", linewidth=1, zorder=2)
         for i in marked:
-            ax.annotate(fmt.format(v[i]), (x[i], v[i]), xytext=(7, 0), textcoords="offset points", ha="left", va="center",
-                        fontsize=8.5, fontweight="bold", color=dark,
-                        bbox={"facecolor": "white", "edgecolor": "none", "pad": 0.6})
+            text = fmt.format(v[i]) + ((note or {}).get((col, tab[key][i]), ""))
+            if label_above:  # centred above the dot, outlined in white so bars behind stay visible around it
+                ax.annotate(text, (x[i], v[i]), xytext=(0, 7), textcoords="offset points", ha="center", va="bottom",
+                            fontsize=8.5, fontweight="bold", color=dark, zorder=4,
+                            path_effects=[patheffects.withStroke(linewidth=3, foreground="white")])
+            else:
+                ax.annotate(text, (x[i], v[i]), xytext=(7, 0), textcoords="offset points", ha="left", va="center",
+                            fontsize=8.5, fontweight="bold", color=dark,
+                            bbox={"facecolor": "white", "edgecolor": "none", "pad": 0.6})
         ax.set_ylabel(ylab)
         ax.grid(axis="x", visible=False)
         ax.set_ylim(min(0, lo.min() - 1), hi.max() * 1.08)
@@ -194,13 +169,20 @@ def two_panel_spread(t, key, labels, highlight, name, finding, xlabel):
                    loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=3, fontsize=7.5, frameon=False)
     axes[1].set_xticks(x, tab.label)
     axes[1].set_xlabel(xlabel)
+    if show_years:  # the years each group's airport-days come from, in a row under the group labels
+        tr = axes[1].get_xaxis_transform()  # x in data units, y in axes units
+        for xi, yrs in zip(x, years.values):
+            axes[1].text(xi, -0.15, "\n".join(yrs.split()), transform=tr, ha="center", va="top", fontsize=7,
+                         color="#555555", linespacing=1.1)
+        axes[1].text(-0.6, -0.15, "Years:", transform=tr, ha="right", va="top", fontsize=7, color="#555555")
+        axes[1].xaxis.labelpad = 34
     title(fig, finding)
     fig.tight_layout(rect=(0, 0.075, 1, 1))
     caption(fig, f"Rows: {len(t):,} airport-days with an outcome (of 58,534); "
                  f"{tab.airport_days.min():,}-{tab.airport_days.max():,} airport-days per {xlabel.split(' (')[0].lower()}; "
                  f"each airport-day counts once. Dashed lines: all airport-days, {overall['share']:.1f}% and "
                  f"{overall['delay']:.2f} min. Middle half: 25th to 75th percentile. Early arrivals count as negative minutes."
-                 + (" June and July cover three years, the other months two." if key == "month" else ""))
+                 + (" Each month pools the years shown under it: June and July three years, the other months two." if show_years else ""))
     save_figure(fig, name)
     return tab
 
@@ -257,9 +239,10 @@ def main():
               "Fridays had the highest share of late departures (21.5%, 8,362 airport-days) and Tuesdays the lowest (17.4%, 8,433); "
               "average delay was also lowest on Tuesdays (3.37 minutes) and highest on Thursdays (7.78 minutes, 8,360).",
               f"{CB['day_of_week']['label']}")
-    two_panel(t, "month", MONTHS, [6, 9], "fig_q08_month",
+    two_panel_spread(t, "month", MONTHS, {"mean_share_late_pct": [6, 9], "mean_delay_min": [6, 9]}, "fig_q08_month",
               "June had the highest share of late departures (23.5%, 6,660 airport-days) and September the lowest (13.4%, 4,435); "
-              "average delay ran from 10.57 minutes in June to -0.09 minutes in September.", f"{CB['month']['label']}")
+              "average delay ran from 10.57 minutes in June to -0.09 minutes in September.", f"{CB['month']['label']}",
+              show_years=True, note={("mean_delay_min", 9): " (below 0)"}, label_above=True)
     fig_q09(t)
 
 
