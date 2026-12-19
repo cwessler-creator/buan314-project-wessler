@@ -1,0 +1,26 @@
+predicted share_late = 0.07553857
+    +0.41355232 x [share_late_7d_lag2]
+    +0.15989067 x [share_late_lag2]
+    -0.00040047 x [mean_delay_lag2]
+    +0.01408618 x [cancel_share_lag2]
+    +0.00002841 x [flights_scheduled]
+    -0.03081605 x [day_of_week: Tuesday]
+    -0.02605131 x [day_of_week: Wednesday]
+    +0.00956328 x [day_of_week: Thursday]
+    +0.01256912 x [day_of_week: Friday]
+    -0.02100993 x [day_of_week: Saturday]
+    +0.00044246 x [day_of_week: Sunday]
+    +0.02135779 x [month: Feb]
+    +0.00320520 x [month: Mar]
+    +0.01294526 x [month: Apr]
+    +0.01419513 x [month: May]
+    +0.03628849 x [month: Jun]
+    +0.02111670 x [month: Jul]
+    +0.01373063 x [month: Aug]
+    -0.01894725 x [month: Sep]
+    +0.00458670 x [month: Oct]
+    -0.01596654 x [month: Nov]
+    +0.02714994 x [month: Dec]
+
+Each [day_of_week: ...] and [month: ...] term is 1 on that day or month and 0 otherwise;
+Monday and January have no term (the comparison categories).
