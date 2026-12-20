@@ -1,0 +1,132 @@
+% presentation/slides.tex -- written by scripts/19_slides.py; do not edit by hand (rerun the script).
+% The analyst's report sentences (report/static/sections/*.tex), shortened; every number is read from
+% output/tables, documentation/codebook.md, report/static/main.tex or references.bib by the script.
+\documentclass[11pt,aspectratio=43]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\definecolor{projtext}{HTML}{222222}
+\definecolor{projnavy}{HTML}{00204C}
+\setbeamercolor{frametitle}{fg=projnavy}
+\setbeamercolor{title}{fg=projnavy}
+\setbeamercolor{normal text}{fg=projtext}
+\setbeamercolor{itemize item}{fg=projnavy}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setlength{\leftmargini}{1.2em}
+\setbeamersize{text margin left=6mm, text margin right=6mm}
+
+\title{BUAN 314 Final Project}
+\subtitle{Where to stage reserve crews: late departures at 74 large U.S.\ airports}
+\author{Caden Wessler}
+\date{December 20, 2026}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\begin{frame}{The problem and the decision-maker}
+  \begin{itemize}
+    \item An airline's operations control manager decides each afternoon where reserve crews should be positioned for the following day.
+    \item When flights are delayed, crews use up more of their legally allowed working hours, so an extra crew at an airport expected to run late could help.
+    \item The unit studied is one large airport on one day: an airport-day.
+    \item Outcomes: the share of operated departures arriving 15+ minutes late, and a bad day (30\% or more of them late).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{The data in brief}
+  \begin{itemize}
+    \item Kaggle ``Flight Status Prediction'' (R.~Mulla, version 4), republishing the Bureau of Transportation Statistics On-Time Performance table: 29,193,782 flight records.
+    \item Study period: 2019 and June 2021 to July 2022. 2018 was excluded (only 46--72\% of 2019's flights in January--August); January 2020 to May 2021 was excluded because of COVID.
+    \item 58,534 airport-days at 74 airports averaging at least 50 scheduled departures per day.
+    \item On an average airport-day, 19.56\% of operated departures arrived at least 15 minutes late (58,521 airport-days with an arrival result).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[t]{EWR had the highest share late (28.51\%), HNL the lowest (13.39\%), 791 airport-days each}
+  \vspace{-4pt}
+  \centering
+  \includegraphics[trim=0 33.5bp 0 51.1bp, clip, height=0.73\textheight, width=\textwidth, keepaspectratio]{figures/fig_q05_airports_share_late}\par
+  {\scriptsize Report Figure 2: Mean share late for the 10 highest and 10 lowest of the 74 airports, with the middle half of each airport's days. Source: BTS Marketing Carrier On-Time Performance, via Kaggle (R.~Mulla, version 4).\par}
+\end{frame}
+
+\begin{frame}[t]{Fridays ran latest (21.47\%, 8,362 airport-days), Tuesdays least (17.37\%, 8,433)}
+  \vspace{-4pt}
+  \centering
+  \includegraphics[trim=0 33.5bp 0 64.8bp, clip, height=0.73\textheight, width=\textwidth, keepaspectratio]{figures/fig_q07_day_of_week}\par
+  {\scriptsize Report Figure 3: Mean share late and mean arrival delay by day of the week (58,521 airport-days). Source: BTS Marketing Carrier On-Time Performance, via Kaggle (R.~Mulla, version 4).\par}
+\end{frame}
+
+\begin{frame}[t]{June had the highest share late (23.49\%, 6,660 airport-days), September the lowest (13.39\%, 4,435)}
+  \vspace{-4pt}
+  \centering
+  \includegraphics[trim=0 41.0bp 0 64.8bp, clip, height=0.73\textheight, width=\textwidth, keepaspectratio]{figures/fig_q08_month}\par
+  {\scriptsize Report Figure 4: Mean share late and mean arrival delay by month (58,521 airport-days). Source: BTS Marketing Carrier On-Time Performance, via Kaggle (R.~Mulla, version 4).\par}
+\end{frame}
+
+\begin{frame}[t]{June 2021 to July 2022 ran later than 2019: 20.65\% (31,516 airport-days) against 18.29\% (27,005)}
+  \vspace{-4pt}
+  \centering
+  \includegraphics[trim=0 33.1bp 0 62.3bp, clip, height=0.73\textheight, width=\textwidth, keepaspectratio]{figures/fig_q09_share_late_by_year_month}\par
+  {\scriptsize Report Figure 5: Mean share late for each of the 26 months in the study period, 2019 and June 2021 to July 2022. Source: BTS Marketing Carrier On-Time Performance, via Kaggle (R.~Mulla, version 4).\par}
+\end{frame}
+
+\begin{frame}[t]{The 7-day average share late, ending 2 days before, tracks share late (r = 0.39) more than traffic does (r = 0.11)}
+  \vspace{-4pt}
+  \centering
+  \includegraphics[trim=0 51.1bp 0 51.1bp, clip, height=0.73\textheight, width=\textwidth, keepaspectratio]{figures/09_corr_heatmap}\par
+  {\scriptsize Report Figure 6: Correlations among the outcomes and the measures known the day before (58,456 to 58,534 airport-days per pair). Source: BTS Marketing Carrier On-Time Performance, via Kaggle (R.~Mulla, version 4).\par}
+\end{frame}
+
+\begin{frame}{The two models and their fit}
+  Ordinary linear regressions on the same seven predictors known the afternoon before, fitted on 58,456 airport-days.
+  \vspace{6pt}
+  \begin{center}
+  \begin{tabular}{lll}
+    \toprule
+    & Model 1: share late & Model 2: bad day \\
+    \midrule
+    Kind & regression & linear probability \\
+    R-squared & 0.2018 & 0.1073 \\
+    Typical error & 10.47 points & -- \\
+    Correct at 0.5 cutoff & -- & 84.98\% \\
+    Correct if always ``no'' & -- & 84.74\% \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \vspace{6pt}
+  \begin{itemize}
+    \item At the 0.5 cutoff, Model 2 called 595 airport-days bad days; 369 were correct, but it missed 8,553 of the 8,922 actual bad days.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Findings for the decision-maker}
+  \begin{itemize}
+    \item \textbf{Where to watch.} Late departures differed most between airports (15.12 points between highest and lowest) rather than months (10.10) or days (4.10). Highest: EWR (28.51\%), MDW (26.29\%), DAL (26.12\%), DEN (25.76\%), MCO (24.86\%).
+    \item \textbf{When to watch.} Thursdays, Fridays and Sundays ran later than Tuesdays and Wednesdays; June, July and December highest, September and November lowest.
+    \item \textbf{Day-before information helps, but only partly.} Recent history was the most useful predictor; R-squared 0.20 and 0.11.
+    \item \textbf{The 0.5 cutoff.} 62.0\% of predicted bad days were bad days, but only 4.1\% of bad days were caught.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Limitations and next steps}
+  \textbf{Limitations}
+  \begin{itemize}
+    \item Both models were fitted and evaluated on the same 58,456 airport-days, with no separate test data.
+    \item The linear probability model gave 3,925 predicted probabilities below zero.
+    \item Share late and average delay two days before correlate (r = 0.89), so their slopes are hard to separate.
+    \item No weather, crew or staffing data; January 2020 to May 2021 is not in the study.
+  \end{itemize}
+  \textbf{Next steps}
+  \begin{itemize}
+    \item Prescriptive step: stage 20 reserve crews (at most 3 per airport; the first prevents 10\% of forecast late departures, the second 6\%, the third 3\%).
+    \item Test both models on airport-days not used to fit them.
+  \end{itemize}
+\end{frame}
+
+\end{document}

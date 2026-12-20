@@ -19,6 +19,7 @@
 |---|---|
 | Static report (PDF) | [report/BUAN_314_Final_Project.pdf](report/BUAN_314_Final_Project.pdf) (compiled in Overleaf from `report/static/`, 29 pages) |
 | Interactive report | [https://cwessler-creator.github.io/buan314-project-wessler/](https://cwessler-creator.github.io/buan314-project-wessler/) (GitHub Pages, from `docs/index.html` on the `main` branch) |
+| Slides (PDF) | [presentation/slides.pdf](presentation/slides.pdf) (11 slides, beamer, written by step 19 from `presentation/slides.tex`) |
 | Postmortem | [documentation/postmortem.md](documentation/postmortem.md) |
 
 ## Data
@@ -61,7 +62,7 @@ Assumes only Python is installed. Commands are typed in a terminal (Terminal on 
 | `documentation/` | Proposal, data provenance, data audit, cleaning plan, codebook, wrangling log, EDA plan, interactive plan, model plan, model interpretation, prompt log, postmortem |
 | `docs/` | The interactive report (`index.html`: one hand-written file with its own styling, script and data; its data block is written by step 18), its color file and a copy of its data (`page_data.json`), for GitHub Pages |
 | `report/static/` | LaTeX source of the static report: `main.tex`, `references.bib`, `sections/` (the text), and `tables/` and `figures/` (written by step 16). To compile, upload the folder to Overleaf and compile `main.tex` |
-| `presentation/` | Slides |
+| `presentation/` | Slides: `slides.tex` (beamer source), `slides.pdf` and copies of the figures they use, all written by step 19. To compile in Overleaf, upload the folder and compile `slides.tex` |
 | `scratch/` | Quick trials; kept out of Git |
 | `.venv/` | The Python environment made in step 3 of the run instructions; kept out of Git |
 | `.githooks/` | A check that blocks committing any file over 50 MB (turn on with `git config core.hooksPath .githooks`) |
@@ -91,6 +92,7 @@ Run in this order by `scripts/run_all.py`. Each line is taken from the descripti
 | 16 | `16_report_files.py` | Generated files of the static report: LaTeX tables built from the saved model tables, the codebook and wrangling log as appendix tables, and copies of the figures it uses | step 13, 14 and 15 tables; `documentation/codebook.md`, `documentation/wrangling_log.md`; step 09-14 figures | `report/static/tables/*.tex`, `report/static/figures/*.pdf`, `output/tables/16_report_numbers.csv` (numbers the report text uses that no earlier table stores) |
 | 17 | `17_number_audit.py` | Number audit: every number in the report text with its sentence, source file and cell, checked against that file | `report/static/` text; `output/tables/*`; `documentation/wrangling_log.md` | `documentation/number_audit.md` |
 | 18 | `18_page_data.py` | Data file for the interactive report: exactly the summaries each view in `documentation/interactive_plan.md` needs (hexagon counts, bin counts, group means and percentiles, correlations, explorer sums), with codebook labels | `airport_days.parquet`; `documentation/codebook.md`; step 13 model design; `docs/index.html` | `docs/page_data.json`; the data block inside `docs/index.html` (between the PAGE DATA markers) |
+| 19 | `19_slides.py` | Slide deck (beamer): about 10 slides from the report's sentences, shortened, with Figures 2 to 6 of the report; every number read from the same tables as the report. Compiles the PDF when LaTeX with the beamer class is installed; otherwise compile `presentation/slides.tex` in Overleaf | `output/tables/*`; `output/figures/*`; `report/static/main.tex`, `references.bib` and `sections/04_exploration.tex`; `documentation/codebook.md` | `presentation/slides.tex`; `presentation/figures/*.pdf`; `presentation/slides.pdf` |
 
 ## Use of AI
 

@@ -19,7 +19,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = ROOT / "scripts"
-WATCH = ["data/processed", "output", "documentation", "docs"]  # folders the steps write to (data/raw is checked too)
+WATCH = ["data/processed", "output", "documentation", "docs", "presentation"]  # folders the steps write to (data/raw is checked too)
 
 
 def steps():
