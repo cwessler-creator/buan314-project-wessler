@@ -408,12 +408,13 @@ A total of 3,925 predictions (6.71%) were below zero, while none were above one.
 
 <figure id="fig-m2">
   <p class="fig-title">Bad days got higher predicted probabilities than other days, but few reached the 0.5 cutoff (369 of 8,922).</p>
-  <div class="placeholder" role="img" aria-label="Placeholder for Figure 9">
-    <span class="kind">Static figure &middot; Model 2</span>
-    <strong>Figure 9 will go here</strong>
-    <span>Histogram of predicted probability of a bad day, for actual bad days and other days, with the 0.5 cutoff.</span>
+  <!-- Figure 9 is drawn by the script at the end of the page from the data block (views.m2_predicted_probability). -->
+  <div class="chart" id="chart-m2">
+    <div class="chart-legend" aria-hidden="true"></div>
+    <div class="chart-svg" role="img"></div>
   </div>
-  <figcaption>Figure 9: Model 2: predicted probability of a bad day for actual bad days and other days (58,456 airport-days).</figcaption>
+  <figcaption>Figure 9: Model 2: predicted probability of a bad day for actual bad days and other days (58,456 airport-days).
+    <span class="chart-source" id="source-m2"></span></figcaption>
 </figure>
 
 <p>Using a 0.5 cutoff, the model predicted that 595 airport-days would be bad days, and 369 of those predictions were correct. However, it missed 8,553 of the 8,922 actual bad days (Table 1).
@@ -586,7 +587,100 @@ Its overall accuracy was 84.98%, which was only slightly higher than the 84.74% 
   figure6(DATA);
   modelHex(DATA, { view: "m1_predicted_vs_actual", chart: "chart-m1a", source: "source-m1a", diagonal: true });
   modelHex(DATA, { view: "m1_errors_vs_predicted", chart: "chart-m1b", source: "source-m1b", diagonal: false });
+  figure9(DATA);
 })();
+
+// Figure 9: Model 2's predicted probability of a bad day, one histogram for actual bad days and one for other days,
+// each group's bars adding to 100%, with the 0.5 cutoff, as in output/figures/fig_m2_predicted_probability_by_actual
+// (scripts/14_model_bad_day.py). Static: no hover.
+function figure9(DATA) {
+  "use strict";
+  var V = DATA.views && DATA.views.m2_predicted_probability, root = document.getElementById("chart-m2");
+  if (!V || !root) return;
+  var SVGNS = "http://www.w3.org/2000/svg";  // the SVG namespace name, not an address that is loaded
+  var css = getComputedStyle(document.documentElement);
+  var YES = css.getPropertyValue("--color-bad-day-yes-30-or-more-late").trim(),
+      NO = css.getPropertyValue("--color-bad-day-no").trim(), NO_LINE = "#7A7A7A";  // as in the prototype
+  var nf = function (n) { return Number(n).toLocaleString("en-US"); };
+  var svgBox = root.querySelector(".chart-svg");
+  var groups = [
+    { key: "no", n: V.airport_days_no, fill: NO, fillOpacity: 0.35, line: NO_LINE, name: "Actual bad day: No" },
+    { key: "yes", n: V.airport_days_yes, fill: YES, fillOpacity: 0.25, line: YES, name: "Actual bad day: Yes: 30% or more late" }
+  ];
+  groups.forEach(function (g) { g.pct = V.bins.map(function (b) { return 100 * b[g.key] / g.n; }); });
+  root.querySelector(".chart-legend").innerHTML = groups.map(function (g) {
+    return '<span class="key"><svg width="26" height="14"><rect x="1" y="1" width="24" height="12" fill="' + g.fill +
+      '" fill-opacity="' + g.fillOpacity + '" stroke="' + g.line + '" stroke-width="2"/></svg><span>' + g.name + " (n = " +
+      nf(g.n) + ")</span></span>";
+  }).join("") + '<span class="key"><svg width="30" height="12"><line x1="1" y1="6" x2="29" y2="6" stroke="#222222" ' +
+    'stroke-width="1.6" stroke-dasharray="5 3"/></svg><span>Cutoff: ' + V.cutoff + ' or more is called a yes</span></span>' +
+    '<span class="key"><svg width="30" height="12"><line x1="1" y1="6" x2="29" y2="6" stroke="#444444" stroke-width="1.2" ' +
+    'stroke-dasharray="1.5 2.5"/></svg><span>Probability 0</span></span>';
+  document.getElementById("source-m2").textContent = "Source: U.S. DOT Bureau of Transportation Statistics, Marketing " +
+    "Carrier On-Time Performance, via Kaggle \u201cFlight Status Prediction\u201d (R. Mulla, version 4); processed file " +
+    "data/processed/airport_days.parquet. Rows: " + nf(V.rows) + " airport-days with a bad-day value and all seven " +
+    "predictors (of " + nf(DATA.views.fig4.rows_in_file) + "). Each group's bars add to 100%. Dotted line: probability 0. " +
+    "Model: linear probability model (ordinary linear regression of the 0/1 bad day) on the seven predictors in " +
+    "documentation/model_plan.md; scripts/14_model_bad_day.py.";
+
+  function el(name, attrs, parent, text) {
+    var e = document.createElementNS(SVGNS, name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  var x0 = V.bins[0].from, x1 = V.bins[V.bins.length - 1].to, xp = 0.05 * (x1 - x0);
+  var xr = [x0 - xp, x1 + xp];  // the bins plus 5% on each side, as matplotlib sets them
+  var top = Math.max.apply(null, groups.map(function (g) { return Math.max.apply(null, g.pct); }));
+  var yr = [0, top * 1.05];
+
+  function draw() {
+    var W = Math.max(300, Math.round(svgBox.clientWidth || 700));
+    var narrow = W < 520, fs = narrow ? 11 : 12.5;
+    var m = { l: narrow ? 50 : 64, r: narrow ? 8 : 14, t: 10, b: 46 };
+    var H = Math.round(W * (narrow ? 0.8 : 0.55)), pw = W - m.l - m.r, ph = H - m.t - m.b;
+    var X = function (v) { return m.l + (v - xr[0]) / (xr[1] - xr[0]) * pw; };
+    var Y = function (v) { return m.t + (yr[1] - v) / (yr[1] - yr[0]) * ph; };
+    svgBox.innerHTML = "";
+    var svg = el("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H, "font-size": fs }, svgBox);
+    svg.setAttribute("aria-label", "Histograms of Model 2's predicted probability of a bad day, for actual bad days (" +
+      nf(V.airport_days_yes) + ") and other days (" + nf(V.airport_days_no) + "), with the " + V.cutoff + " cutoff.");
+    for (var t = Math.ceil(xr[0] / 0.2 - 1e-9) * 0.2; t <= xr[1] + 1e-9; t += 0.2) {
+      el("line", { x1: X(t), x2: X(t), y1: m.t, y2: m.t + ph, stroke: "#E5E5E5" }, svg);
+      el("text", { x: X(t), y: m.t + ph + fs + 6, "text-anchor": "middle" }, svg, (Math.abs(t) < 1e-9 ? 0 : t).toFixed(1));
+    }
+    for (t = 0; t <= yr[1] + 1e-9; t += 1) {
+      el("line", { x1: m.l, x2: m.l + pw, y1: Y(t), y2: Y(t), stroke: "#E5E5E5" }, svg);
+      el("text", { x: m.l - 6, y: Y(t) + fs * 0.35, "text-anchor": "end" }, svg, String(t));
+    }
+    // each group: a filled step shape, then its outline, in the prototype's order (other days first)
+    groups.forEach(function (g) {
+      var d = "M" + X(V.bins[0].from) + "," + Y(0);
+      V.bins.forEach(function (b, i) { d += "L" + X(b.from) + "," + Y(g.pct[i]) + "L" + X(b.to) + "," + Y(g.pct[i]); });
+      d += "L" + X(x1) + "," + Y(0);
+      el("path", { d: d + "Z", fill: g.fill, "fill-opacity": g.fillOpacity, stroke: "none" }, svg);
+      el("path", { d: d, fill: "none", stroke: g.line, "stroke-width": 2, "stroke-linejoin": "miter" }, svg);
+    });
+    el("line", { x1: X(0), x2: X(0), y1: m.t, y2: m.t + ph, stroke: "#444444", "stroke-width": 1.2, "stroke-dasharray": "1.5 2.5" }, svg);
+    el("line", { x1: X(V.cutoff), x2: X(V.cutoff), y1: m.t, y2: m.t + ph, stroke: "#222222", "stroke-width": 1.6, "stroke-dasharray": "5 3" }, svg);
+    el("line", { x1: m.l, x2: m.l, y1: m.t, y2: m.t + ph, stroke: "#444444" }, svg);
+    el("line", { x1: m.l, x2: m.l + pw, y1: m.t + ph, y2: m.t + ph, stroke: "#444444" }, svg);
+    el("text", { x: m.l + pw / 2, y: H - 6, "text-anchor": "middle", "font-size": fs + 0.5 }, svg,
+      "Predicted probability of a bad day (not capped)");
+    var yt = el("text", { transform: "translate(" + (narrow ? 12 : 16) + "," + (m.t + ph / 2) + ") rotate(-90)",
+      "text-anchor": "middle", "font-size": fs + 0.5 }, svg);
+    ["Share of the group's airport-days", "in each " + V.bin_width + "-wide bin (%)"].forEach(function (s, n) {
+      el("tspan", { x: 0, dy: n ? fs + 3 : 0 }, yt, s);
+    });
+  }
+  var lastW = 0;
+  window.addEventListener("resize", function () {
+    if (svgBox.clientWidth !== lastW) { lastW = svgBox.clientWidth; draw(); }
+  });
+  draw();
+  lastW = svgBox.clientWidth;
+}
 
 // Figures 7 and 8: Model 1's predicted share late against the actual share late (with the 45-degree line), and its
 // prediction errors against the predicted share late, as hexagons, as in output/figures/fig_m1_predicted_vs_actual and
