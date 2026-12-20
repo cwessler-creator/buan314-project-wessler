@@ -129,7 +129,7 @@ def main():
     bands = np.minimum(np.floor(t.share_late * 10), 10).astype(int)
     g = t.groupby(bands).mean_delay
     views["fig4"] = {
-        "rows": len(t), "r": m4(t.share_late.corr(t.mean_delay)),
+        "rows": len(t), "rows_in_file": len(d), "r": m4(t.share_late.corr(t.mean_delay)),
         "full": {"gridsize": [45, 30], "extent": [ext[0] / 100, ext[1] / 100, m4(ext[2]), m4(ext[3])],
                  "hexagons": [[p6(a / 100), m4(b), int(c)] for a, b, c in zip(cx, cy, cnt)]},
         "zoom": {"gridsize": [50, 40], "extent": [0, 0.5, -30, 60], "rows": len(inz),
