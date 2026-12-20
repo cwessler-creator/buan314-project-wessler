@@ -183,7 +183,12 @@ def main():
     pairs = [{"var1": a, "var2": b, "r": m4(r.loc[a, b]), "rows_used": int(nn.loc[a, b]),
               "by_definition": (a, b) in BY_DEFINITION or (b, a) in BY_DEFINITION}
              for i, a in enumerate(HEAT_VARS) for b in HEAT_VARS[:i]]
-    views["heatmap"] = {"variables": HEAT_VARS, "pairs": pairs}
+    spec = importlib.util.spec_from_file_location("explore", ROOT / "scripts" / "09_explore.py")
+    explore = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(explore)
+    short = dict(explore.HEAT_VARS)  # the heat map's shortened axis labels, as in the prototype
+    assert list(short) == HEAT_VARS
+    views["heatmap"] = {"rows": len(d), "variables": HEAT_VARS, "short_labels": short, "pairs": pairs}
     records["heatmap"] = len(pairs)
 
     # Explorer: sums by airport x period x day of week
