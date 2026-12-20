@@ -63,3 +63,6 @@ data/raw/*
 data/processed/*.parquet
 # 4) CSV copies of processed data are rebuilt by scripts/09_explore.py.
 data/processed/*.csv
+
+# Overleaf upload copy of report/static, rebuilt on request (not tracked)
+report/*.zip
