@@ -19,7 +19,6 @@
 |---|---|
 | Static report (PDF) | [report/BUAN_314_Final_Project.pdf](report/BUAN_314_Final_Project.pdf) (compiled in Overleaf from `report/static/`, 29 pages) |
 | Interactive report | [https://cwessler-creator.github.io/buan314-project-wessler/](https://cwessler-creator.github.io/buan314-project-wessler/) (GitHub Pages, from `docs/index.html` on the `main` branch) |
-| Recorded presentation | **[PLACEHOLDER: link to the recording, not yet made]** |
 | Postmortem | [documentation/postmortem.md](documentation/postmortem.md) |
 
 ## Data
@@ -62,7 +61,7 @@ Assumes only Python is installed. Commands are typed in a terminal (Terminal on 
 | `documentation/` | Proposal, data provenance, data audit, cleaning plan, codebook, wrangling log, EDA plan, interactive plan, model plan, model interpretation, prompt log, postmortem |
 | `docs/` | The interactive report (`index.html`: one hand-written file with its own styling, script and data; its data block is written by step 18), its color file and a copy of its data (`page_data.json`), for GitHub Pages |
 | `report/static/` | LaTeX source of the static report: `main.tex`, `references.bib`, `sections/` (the text), and `tables/` and `figures/` (written by step 16). To compile, upload the folder to Overleaf and compile `main.tex` |
-| `presentation/` | Slides and the link to the recording |
+| `presentation/` | Slides |
 | `scratch/` | Quick trials; kept out of Git |
 | `.venv/` | The Python environment made in step 3 of the run instructions; kept out of Git |
 | `.githooks/` | A check that blocks committing any file over 50 MB (turn on with `git config core.hooksPath .githooks`) |
