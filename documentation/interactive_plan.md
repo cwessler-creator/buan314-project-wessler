@@ -1,10 +1,10 @@
 # Interactive report plan (docs/index.html)
 
-Written 2026-12-18. Plan only: nothing is built yet.
+Written 2026-12-18; updated 2026-12-20 (three model figures added; the data file is built by scripts/18_page_data.py). The page itself is not built yet.
 
 The HTML report shows every figure of the LaTeX report, each rebuilt in the page's own CSS and JavaScript (no image files, no libraries from the web). Colors come from `docs/figure_colors.css` (copied into the page's `<style>`), so each category keeps the color it has in the static figures. Reader: an airline operations control manager.
 
-**Where the data come from.** A future numbered script would compute the summaries below from `data/processed/airport_days.parquet` and embed them in the page as JSON. The page would get summaries only, never the 58,534 rows. Unless a row says otherwise, summaries use the 58,521 airport-days with an outcome, and each airport-day counts once. Every summary carries its count of airport-days so the page can show n beside every mean and percentage. Point counts below were measured from the processed data on 2026-12-18.
+**Where the data come from.** `scripts/18_page_data.py` computes the summaries below from `data/processed/airport_days.parquet` and saves them as one file, `docs/page_data.json`, which the page embeds. The page would get summaries only, never the 58,534 rows. Unless a row says otherwise, summaries use the 58,521 airport-days with an outcome, and each airport-day counts once. Every summary carries its count of airport-days so the page can show n beside every mean and percentage. Point counts below were measured from the processed data on 2026-12-18.
 
 **Limit.** At most about 5,000 data points per view.
 
@@ -12,13 +12,16 @@ The HTML report shows every figure of the LaTeX report, each rebuilt in the page
 
 | View | Sub-question | Static or interactive | What the reader can do | What changes on screen | Data needed (rows or summary tables) | Points |
 |---|---|---|---|---|---|---|
-| Figure 4: share late against average delay (hexbin) | 4 | Interactive | Hover over a hexagon; zoom into the dense corner with a "Zoom to 0-50% late" button and back | Hover: a box with the hexagon's share-late and delay ranges and its number of airport-days. Zoom: the axes rescale to 0-50% and -30 to 60 minutes, and a finer grid of hexagons replaces the coarse one | (a) Hexagon counts for the full view: centre x, centre y, airport-days, 45 x 30 grid as in the static figure (541 non-empty hexagons). (b) Finer hexagon counts for the zoom region, 50 x 40 grid (1,823 non-empty hexagons, covering 57,003 of the 58,521 airport-days). (c) Band means: 11 rows from `output/tables/09_q04` (band, airport-days, mean and median delay). r = 0.8858 and n = 58,521 | 541 + 1,823 + 11 = 2,375 |
+| Figure 4: share late against average delay (hexbin) | 4 | Interactive | Hover over a hexagon; zoom into the dense corner with a "Zoom to 0-50% late" button and back | Hover: a box with the hexagon's share-late and delay ranges and its number of airport-days. Zoom: the axes rescale to 0-50% and -30 to 60 minutes, and a finer grid of hexagons replaces the coarse one | (a) Hexagon counts for the full view: centre x, centre y, airport-days, 45 x 30 grid as in the static figure (541 non-empty hexagons). (b) Finer hexagon counts for the zoom region, 50 x 40 grid with its edges fixed to the zoom axes (1,754 non-empty hexagons, covering 57,003 of the 58,521 airport-days; the 1,823 first measured here used a grid fitted to the data's own range instead). (c) Band means: 11 rows from `output/tables/09_q04` (band, airport-days, mean and median delay). r = 0.8858 and n = 58,521 | 541 + 1,754 + 11 = 2,306 |
 | Figure 5: airports ranked by share late | 5 | Interactive | Hover over a dot; a toggle switches between "10 highest and 10 lowest" (as in the report) and "All 74 airports" | Hover: a box with the airport code, rank of 74, mean share late, middle half of its days (25th-75th percentile) and airport-days. Toggle: the 54 hidden airports (ranks 11-64) appear and the chart grows taller | One row per airport (74 rows): origin, rank, airport-days, mean share late, 25th and 75th percentile. Plus the all-airport-days mean (19.56%, n = 58,521) | 74 |
 | Figure 7: share late and average delay by day of week | 7 | Static | Read the chart | Nothing | 7 rows: day, airport-days, mean share late, its 25th and 75th percentile, mean delay, its 25th and 75th percentile. Plus the two all-airport-days means (19.56%, 5.91 min) | 7 |
 | Figure 8: share late and average delay by month | 8 | Static | Read the chart | Nothing | 12 rows: month, years covered, airport-days, mean share late with 25th and 75th percentile, mean delay with 25th and 75th percentile. Plus the two all-airport-days means | 12 |
 | Figure 9: share late by calendar month, 2019 against June 2021-July 2022 | 9 | Interactive | Click a legend entry to switch a line on or off (2019; June-December 2021; January-July 2022); hover over a point | Click: that line hides or shows. Hover: a box with the year-month, mean share late and airport-days | 26 rows: year_month, year, month, period, airport-days, mean share late. Plus the "same months compared" table: 4 rows from `output/tables/10_c1b` (months, year, airport-days, mean share late) | 30 |
 | Heat map: correlations between 12 variables | 13 | Interactive | Hover over a cell | A box with both variables' full codebook labels, r to 4 decimals, rows used, and "true by definition" where it applies | 66 rows, one per pair in the lower half: variable 1, variable 2, r, rows used, true by definition (yes or no). Plus the 12 full codebook labels | 66 |
 | Explorer: share late by day of week at one airport | 10 (also 5 and 7) | Interactive: the explorer | Choose an airport and a period | The chart redraws: share late by day of week for that airport and period, with the all-airport line for comparison. The summary table updates | Sums by airport, period and day of week: origin, period, day_of_week, airport-days, sum of share_late, sum of mean_delay, bad days (count) (1,036 rows). Every mean and percentage in the explorer is computed in the page from these sums and counts, so it is exact | 1,036 |
+| Model 1: predicted against actual share late (hexbin) | Model 1 | Static | Read the chart | Nothing | Hexagon counts as in the static figure: centre x (predicted share late), centre y (actual share late), airport-days, 45 x 30 grid (1,568 non-empty hexagons). Plus R-squared 0.2018, RMSE and n = 58,456 (the model's rows) | 1,568 |
+| Model 1: prediction errors against predicted share late (hexbin) | Model 1 | Static | Read the chart | Nothing | Hexagon counts as in the static figure: centre x (predicted share late), centre y (actual minus predicted), airport-days, 45 x 30 grid (1,344 non-empty hexagons). n = 58,456 | 1,344 |
+| Model 2: predicted probability of a bad day, by actual bad day (histogram) | Model 2 | Static | Read the chart | Nothing | Bin counts as in the static figure: 0.02-wide bins of predicted probability (51 bins), with airport-days per bin for actual bad days and for other days. Plus the two group sizes (8,922 and 49,534), the 0.5 cutoff and R-squared 0.1073. n = 58,456 | 51 |
 
 ### The explorer
 
@@ -38,8 +41,11 @@ The HTML report shows every figure of the LaTeX report, each rebuilt in the page
 
 | View | Full data | What the page gets instead | What is lost |
 |---|---|---|---|
-| Figure 4 | 58,521 airport-days | Hexagon counts at two grid sizes (2,364 hexagons) and 11 band means | Single airport-days: a reader cannot hover over one point to see which airport and date it is. Within each hexagon, the exact values are replaced by the hexagon's range. The static figure loses the same detail, so the page shows nothing less than the report |
+| Figure 4 | 58,521 airport-days | Hexagon counts at two grid sizes (2,295 hexagons) and 11 band means | Single airport-days: a reader cannot hover over one point to see which airport and date it is. Within each hexagon, the exact values are replaced by the hexagon's range. The static figure loses the same detail, so the page shows nothing less than the report |
 | Explorer | 58,521 airport-days | 1,036 airport x period x day-of-week sums | Single dates and the spread within each day (no 25th-75th percentile bars in the explorer; percentiles cannot be rebuilt from sums). Month is not a control: airport x year-month would add 1,924 rows; it could be added later as a third control and still stay under 5,000 (1,036 + 1,924 = 2,960) |
+
+| Model 1 figures (two) | 58,456 airport-days each | Hexagon counts, 45 x 30 grid as in the static figures (1,568 and 1,344 hexagons) | Single airport-days, as for figure 4; the static figures lose the same detail |
+| Model 2 figure | 58,456 airport-days | Counts per 0.02-wide bin of predicted probability, for each actual group (51 bins) | The exact predicted probability of each airport-day; the static histogram uses the same bins |
 
 Every other view needs 74 points or fewer.
 
@@ -65,5 +71,8 @@ The course asks for at least three interactive views. Figures 4, 5 and 9, the he
 | fig_q08_month | Figure 8 |
 | fig_q09_share_late_by_year_month | Figure 9 |
 | 09_corr_heatmap | Heat map |
+| fig_m1_predicted_vs_actual | Model 1: predicted against actual |
+| fig_m1_errors_vs_predicted | Model 1: prediction errors |
+| fig_m2_predicted_probability_by_actual | Model 2: predicted probability |
 
-That is 6 report figures and 6 rows. `00_style_sample` is not a report figure and is not in the plan.
+That is 9 report figures and 9 rows. `00_style_sample` is not a report figure and is not in the plan.

@@ -2,7 +2,7 @@
 
 Run from the project folder:  python3 scripts/run_all.py
 
-Order: the numbered scripts 01 to 15, with scripts/figure_style.py (colors for the HTML report, palette check and
+Order: the numbered scripts 01 to 18, with scripts/figure_style.py (colors for the HTML report, palette check and
 style sample) run just before the first script that draws figures (09). Each step is reported as it finishes, with
 its time. If a step fails, the run stops there and says which step and why; later steps are not run.
 
