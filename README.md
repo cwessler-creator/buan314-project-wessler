@@ -17,7 +17,7 @@
 
 | Deliverable | Link |
 |---|---|
-| Static report (PDF) | **[PLACEHOLDER: link to the compiled PDF in report/static/, not yet made]** |
+| Static report (PDF) | [report/BUAN_314_Final_Project.pdf](report/BUAN_314_Final_Project.pdf) (compiled in Overleaf from `report/static/`, 29 pages) |
 | Interactive report | **[PLACEHOLDER: GitHub Pages address for docs/index.html; the page is not built and Pages is not turned on yet]** |
 | Recorded presentation | **[PLACEHOLDER: link to the recording, not yet made]** |
 | Postmortem | [documentation/postmortem.md](documentation/postmortem.md) |
