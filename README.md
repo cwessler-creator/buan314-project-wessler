@@ -18,7 +18,7 @@
 | Deliverable | Link |
 |---|---|
 | Static report (PDF) | [report/BUAN_314_Final_Project.pdf](report/BUAN_314_Final_Project.pdf) (compiled in Overleaf from `report/static/`, 29 pages) |
-| Interactive report | **[PLACEHOLDER: GitHub Pages address for docs/index.html; the page is not built and Pages is not turned on yet]** |
+| Interactive report | [https://cwessler-creator.github.io/buan314-project-wessler/](https://cwessler-creator.github.io/buan314-project-wessler/) (GitHub Pages, from `docs/index.html` on the `main` branch) |
 | Recorded presentation | **[PLACEHOLDER: link to the recording, not yet made]** |
 | Postmortem | [documentation/postmortem.md](documentation/postmortem.md) |
 
