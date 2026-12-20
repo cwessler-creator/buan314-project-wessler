@@ -145,7 +145,7 @@ def main():
                        "p25_share_late": ga.share_late.quantile(0.25), "p75_share_late": ga.share_late.quantile(0.75)})
     ap = ap.sort_values("mean_share_late", ascending=False)
     ap["rank"] = range(1, len(ap) + 1)
-    views["fig5"] = {"overall": {"airport_days": len(t), "mean_share_late": p6(t.share_late.mean())},
+    views["fig5"] = {"rows_in_file": len(d), "overall": {"airport_days": len(t), "mean_share_late": p6(t.share_late.mean())},
                      "airports": [{"origin": str(o), "rank": int(r["rank"]), "airport_days": int(r.airport_days),
                                    "mean_share_late": p6(r.mean_share_late), "p25_share_late": p6(r.p25_share_late),
                                    "p75_share_late": p6(r.p75_share_late)} for o, r in ap.iterrows()]}
