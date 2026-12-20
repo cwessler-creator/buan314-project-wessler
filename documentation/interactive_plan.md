@@ -25,17 +25,19 @@ The HTML report shows every figure of the LaTeX report, each rebuilt in the page
 
 ### The explorer
 
-- **Control 1: Airport.** A drop-down list of the 74 airports in rank order, plus "All 74 airports". **Starts at:** "All 74 airports".
+- **Control 1: Airport.** A drop-down list of the 74 airport codes, ranked by share late over both periods. **Starts at:** EWR (analyst's choice, 2026-12-20; the "All 74 airports" entry was dropped, since the dashed line already shows all 74).
 - **Control 2: Period.** Three buttons: "2019", "June 2021-July 2022" and "Both". **Starts at:** "Both".
 - **Chart.** A dot chart in the style of figure 7: mean share late for each day, Monday to Sunday. The chosen airport is drawn in dark grey, and a dashed line shows all 74 airports for the same period. Dots use the period colors when one period is chosen and dark grey when "Both" is chosen.
-- **Summary table that updates:**
+- **Instruction above it:** one sentence on choosing an airport and a period.
+- **If a selection leaves no rows:** a message in place of the chart and table (every airport has rows for both periods and all seven days, so this does not happen with the current data).
+- **Summary table that updates** (one row per day of week, an All days row, and the all-74-airports mean share late for each day as a comparison column):
   - airport-days (n)
   - mean share late
   - mean average delay (minutes)
   - bad days (count and % of n)
   - the day with the highest and the lowest share late (each with its n)
   - the airport's rank of 74 for the chosen period
-- **Starting view.** With these starting values, the chart and table repeat figure 7's share-late numbers: Friday 21.47% (8,362 airport-days), Tuesday 17.37% (8,433). A reader can check the explorer against the report.
+- **Starting view.** EWR, both periods: highest Thursday 33.4% (113 airport-days), lowest Saturday 23.4% (113), all days 28.5% (791), rank 1 of 74. The dashed all-airport line and the table's last column repeat figure 3's share-late numbers (Friday 21.5%, Tuesday 17.4%), so a reader can check the explorer against the report.
 
 ## Size: where the data are larger than about 5,000 points
 

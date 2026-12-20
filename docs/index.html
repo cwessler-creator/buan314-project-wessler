@@ -64,6 +64,34 @@ figure { margin: 1.6rem 0; }
 .placeholder strong { color: var(--color-text); }
 .placeholder .kind { font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; }
 .placeholder.explorer { min-height: 24rem; }
+.explorer { margin: 1rem 0 1.5rem; position: relative; }
+.ex-instruction { margin: 0 0 .6rem; }
+.ex-controls { display: flex; flex-wrap: wrap; gap: .8rem 1.6rem; align-items: flex-end; margin-bottom: .9rem; }
+.ex-field { display: flex; flex-direction: column; gap: .3rem; font-size: .85rem; font-weight: 700; }
+.ex-field select {
+  font: inherit; font-weight: 400; font-size: 1rem; padding: .4rem .5rem; min-width: 13rem; min-height: 2.4rem;
+  border: 1px solid #9A9A9A; border-radius: 4px; background: var(--color-background); color: var(--color-text);
+}
+.ex-periods { display: flex; flex-wrap: wrap; gap: .35rem; }
+.ex-periods button {
+  font: inherit; font-weight: 400; font-size: .95rem; padding: .4rem .75rem; min-height: 2.4rem; cursor: pointer;
+  border: 1px solid #9A9A9A; border-radius: 4px; background: var(--color-background); color: var(--color-text);
+}
+.ex-periods button[aria-pressed="true"] { background: var(--color-text); border-color: var(--color-text); color: #FFFFFF; }
+.ex-field select:focus-visible, .ex-periods button:focus-visible { outline: 2px solid var(--color-period-2019); outline-offset: 2px; }
+.ex-empty { padding: 2rem 1rem; text-align: center; border: 2px dashed #9A9A9A; border-radius: 6px; color: var(--color-muted); }
+.ex-summary { margin: .4rem 0 .6rem; }
+.ex-table td, .ex-table th { text-align: right; }
+.ex-table td:first-child, .ex-table th:first-child { text-align: left; }
+.ex-table tr.hi td { font-weight: 700; }
+.ex-table tfoot td { border-top: 2px solid var(--color-text); font-weight: 700; }
+.ex-table td { white-space: nowrap; }
+.ex-table .short { display: none; }
+@media (max-width: 34rem) {
+  .ex-table .long { display: none; }
+  .ex-table .short { display: inline; }
+  .ex-table th, .ex-table td { padding: .3rem .25rem; font-size: .78rem; }
+}
 details.fold { margin: .8rem 0; border: 1px solid var(--color-grid); border-radius: 6px; }
 details.fold summary {
   cursor: pointer; padding: .7rem 1rem; font-weight: 700; font-size: 1.05rem; line-height: 1.3; list-style: none;
@@ -495,12 +523,37 @@ Its overall accuracy was 84.98%, which was only slightly higher than the 84.74% 
 
 <section id="explorer">
 <h2>Explorer: share late by day of week at one airport</h2>
-<!-- PAGE: the explorer has no text in the static report; this section holds only its placeholder. -->
-<div class="placeholder explorer" role="region" aria-label="Placeholder for the explorer">
-  <span class="kind">Explorer &middot; sub-question 10 (also 5 and 7)</span>
-  <strong>The explorer will go here</strong>
-  <span>Control 1: airport (74 airports in rank order, or all 74). Control 2: period (2019, June 2021-July 2022, or both).</span>
-  <span>A dot chart of share late by day of the week, with all 74 airports for comparison, and a summary table that updates.</span>
+<!-- PAGE: the explorer has no text in the static report; this section holds only the explorer. It is drawn by the
+     script at the end of the page from the data block (views.explorer: sums by airport, period and day of week). -->
+<div class="explorer" id="explorer-app">
+  <p class="ex-instruction">Choose an airport and a period to see which days of the week ran latest there, against all 74 airports.</p>
+  <div class="ex-controls">
+    <label class="ex-field">Airport (ranked by share late, both periods)
+      <select id="ex-airport"></select>
+    </label>
+    <div class="ex-field" role="group" aria-labelledby="ex-period-label">
+      <span id="ex-period-label">Period</span>
+      <span class="ex-periods"></span>
+    </div>
+  </div>
+  <p class="fig-title" id="ex-title" aria-live="polite"></p>
+  <div class="chart-legend" aria-hidden="true"></div>
+  <div class="chart-svg" role="img"></div>
+  <p class="ex-empty" hidden></p>
+  <p class="ex-summary" aria-live="polite"></p>
+  <div class="table-wrap">
+    <table class="ex-table">
+      <caption></caption>
+      <thead><tr><th scope="col">Day of week</th>
+        <th scope="col"><span class="long">Airport-days</span><span class="short">Days (n)</span></th>
+        <th scope="col"><span class="long">Mean share late</span><span class="short">Share late</span></th>
+        <th scope="col"><span class="long">Mean arrival delay (min)</span><span class="short">Delay (min)</span></th>
+        <th scope="col">Bad days <span class="long">(count, %)</span><span class="short">(n, %)</span></th>
+        <th scope="col"><span class="long">All 74 airports: mean share late</span><span class="short">All 74</span></th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <p class="chart-source" id="source-explorer"></p>
 </div>
 </section>
 
@@ -588,7 +641,187 @@ Its overall accuracy was 84.98%, which was only slightly higher than the 84.74% 
   modelHex(DATA, { view: "m1_predicted_vs_actual", chart: "chart-m1a", source: "source-m1a", diagonal: true });
   modelHex(DATA, { view: "m1_errors_vs_predicted", chart: "chart-m1b", source: "source-m1b", diagonal: false });
   figure9(DATA);
+  explorer(DATA);
 })();
+
+// Explorer: one airport's mean share late by day of week for a chosen period, with the mean of all 74 airports for
+// each day as a dashed comparison line, and a table that updates. Every mean and percentage is computed here from the
+// exact sums and counts in views.explorer (airport x period x day of week), so nothing is rounded before dividing.
+function explorer(DATA) {
+  "use strict";
+  var V = DATA.views && DATA.views.explorer, root = document.getElementById("explorer-app");
+  if (!V || !root) return;
+  var SVGNS = "http://www.w3.org/2000/svg";  // the SVG namespace name, not an address that is loaded
+  var css = getComputedStyle(document.documentElement);
+  var PCOL = {};
+  PCOL[V.periods[0]] = css.getPropertyValue("--color-period-2019").trim();
+  PCOL[V.periods[1]] = css.getPropertyValue("--color-period-june-2021-july-2022").trim();
+  var DARK = "#222222", ALL_LINE = "#8C8C8C";  // dark grey for "Both", as planned; grey dashed line for all airports
+  var DAYS = DATA.views.fig7.rows.map(function (r) { return r.day; });  // Monday ... Sunday, from the data block
+  var nf = function (n) { return Number(n).toLocaleString("en-US"); };
+  var pct = function (v, d) { return (100 * v).toFixed(d === undefined ? 1 : d) + "%"; };
+  var sel = root.querySelector("#ex-airport"), periodsBox = root.querySelector(".ex-periods");
+  var svgBox = root.querySelector(".chart-svg"), empty = root.querySelector(".ex-empty");
+  var tbody = root.querySelector("tbody"), cap = root.querySelector("caption"), summary = root.querySelector(".ex-summary");
+  var table = root.querySelector(".table-wrap");
+
+  // airports in rank order of share late over both periods (as in Figure 2)
+  DATA.views.fig5.airports.slice().sort(function (a, b) { return a.rank - b.rank; }).forEach(function (a) {
+    var o = document.createElement("option");
+    o.value = a.origin; o.textContent = a.rank + ". " + a.origin + " (" + pct(a.mean_share_late) + ")";
+    sel.appendChild(o);
+  });
+  var state = { airport: "EWR", period: "both" };  // starting values
+  sel.value = state.airport;
+  var choices = [{ key: V.periods[0], name: V.periods[0] }, { key: V.periods[1], name: V.periods[1] }, { key: "both", name: "Both" }];
+  choices.forEach(function (c) {
+    var b = document.createElement("button");
+    b.type = "button"; b.textContent = c.name; b.setAttribute("data-key", c.key);
+    b.setAttribute("aria-pressed", String(c.key === state.period));
+    b.addEventListener("click", function () { state.period = c.key; update(); });
+    periodsBox.appendChild(b);
+  });
+  sel.addEventListener("change", function () { state.airport = sel.value; update(); });
+  document.getElementById("source-explorer").textContent = "Source: U.S. DOT Bureau of Transportation Statistics, " +
+    "Marketing Carrier On-Time Performance, via Kaggle \u201cFlight Status Prediction\u201d (R. Mulla, version 4); " +
+    "processed file data/processed/airport_days.parquet. Rows: airport-days with an outcome (" + nf(DATA.views.fig7.overall.airport_days) +
+    " in all). Means are of each airport-day's value; each airport-day counts once. Bad day: 30% or more of operated " +
+    "departures late. Early arrivals count as negative minutes. 2020 to May 2021 are not in the data.";
+
+  // sums for one airport (or all, when origin is null) and the chosen period, by day of week
+  function sums(origin, period) {
+    var out = DAYS.map(function () { return { n: 0, share: 0, delay: 0, bad: 0 }; });
+    V.rows.forEach(function (r) {
+      if (origin && r.origin !== origin) return;
+      if (period !== "both" && r.period !== period) return;
+      var o = out[r.day_of_week - 1];
+      o.n += r.airport_days; o.share += r.sum_share_late; o.delay += r.sum_delay; o.bad += r.bad_days;
+    });
+    return out;
+  }
+  function rankOf(origin, period) {  // the airport's rank of 74 by mean share late, for the chosen period
+    var tot = {};
+    V.rows.forEach(function (r) {
+      if (period !== "both" && r.period !== period) return;
+      var t = tot[r.origin] || (tot[r.origin] = { n: 0, s: 0 });
+      t.n += r.airport_days; t.s += r.sum_share_late;
+    });
+    var list = Object.keys(tot).map(function (k) { return { k: k, m: tot[k].s / tot[k].n }; })
+      .sort(function (a, b) { return b.m - a.m; });
+    for (var i = 0; i < list.length; i++) if (list[i].k === origin) return { rank: i + 1, of: list.length };
+    return null;
+  }
+
+  function el(name, attrs, parent, text) {
+    var e = document.createElementNS(SVGNS, name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  var cur = null;
+  function update() {
+    Array.prototype.forEach.call(periodsBox.children, function (b) {
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-key") === state.period));
+    });
+    var pname = state.period === "both" ? "both periods (2019 and June 2021-July 2022)" : state.period;
+    var a = sums(state.airport, state.period), all = sums(null, state.period);
+    var total = a.reduce(function (t, o) { return { n: t.n + o.n, share: t.share + o.share, delay: t.delay + o.delay, bad: t.bad + o.bad }; },
+      { n: 0, share: 0, delay: 0, bad: 0 });
+    var color = state.period === "both" ? DARK : PCOL[state.period];
+    document.getElementById("ex-title").textContent = state.airport + ": mean share late by day of week, " + pname;
+    var ok = total.n > 0 && a.every(function (o) { return o.n > 0; });
+    svgBox.hidden = !ok; table.hidden = !ok; summary.hidden = !ok; empty.hidden = ok;
+    root.querySelector(".chart-legend").hidden = !ok;
+    if (!ok) {
+      empty.textContent = "No airport-days for " + state.airport + " in " + pname + ". Choose another airport or period.";
+      cur = null; return;
+    }
+    var days = a.map(function (o, i) {
+      return { name: DAYS[i], n: o.n, m: o.share / o.n, d: o.delay / o.n, bad: o.bad, all: all[i].share / all[i].n, allN: all[i].n };
+    });
+    var hi = days.reduce(function (x, y) { return y.m > x.m ? y : x; }), lo = days.reduce(function (x, y) { return y.m < x.m ? y : x; });
+    var rk = rankOf(state.airport, state.period);
+    summary.textContent = "Highest: " + hi.name + ", " + pct(hi.m) + " (" + nf(hi.n) + " airport-days). Lowest: " + lo.name +
+      ", " + pct(lo.m) + " (" + nf(lo.n) + "). All days: " + pct(total.share / total.n) + " (" + nf(total.n) +
+      " airport-days)" + (rk ? "; " + state.airport + " ranks " + rk.rank + " of " + rk.of + " airports for this period." : ".");
+    root.querySelector(".chart-legend").innerHTML =
+      '<span class="key"><svg width="14" height="12"><circle cx="7" cy="6" r="5" fill="' + color + '"/></svg><span>' +
+      state.airport + " (" + nf(total.n) + " airport-days)</span></span>" +
+      '<span class="key"><svg width="30" height="12"><line x1="1" y1="6" x2="29" y2="6" stroke="' + ALL_LINE +
+      '" stroke-width="2" stroke-dasharray="5 4"/></svg><span>All 74 airports (' + nf(all.reduce(function (t, o) { return t + o.n; }, 0)) +
+      " airport-days)</span></span>";
+    cap.textContent = state.airport + ", " + pname + ": share late, arrival delay and bad days by day of week (" + nf(total.n) +
+      " airport-days).";
+    tbody.innerHTML = "";
+    var row = function (cells, cls) {
+      var tr = document.createElement("tr"); if (cls) tr.className = cls;
+      cells.forEach(function (c, i) {
+        var td = document.createElement(i ? "td" : "th");
+        if (!i) { td.scope = "row"; td.innerHTML = '<span class="long">' + c + '</span><span class="short">' + c.slice(0, 3) + "</span>"; }
+        else td.textContent = c;
+        tr.appendChild(td);
+      });
+      return tr;
+    };
+    days.forEach(function (d) {
+      tbody.appendChild(row([d.name, nf(d.n), pct(d.m), d.d.toFixed(2), nf(d.bad) + " (" + pct(d.bad / d.n) + ")", pct(d.all)],
+        d === hi || d === lo ? "hi" : ""));
+    });
+    var allTot = all.reduce(function (t, o) { return { n: t.n + o.n, s: t.s + o.share }; }, { n: 0, s: 0 });
+    var foot = root.querySelector("tfoot") || root.querySelector("table").appendChild(document.createElement("tfoot"));
+    foot.innerHTML = "";
+    var fr = row(["All days", nf(total.n), pct(total.share / total.n), (total.delay / total.n).toFixed(2),
+      nf(total.bad) + " (" + pct(total.bad / total.n) + ")", pct(allTot.s / allTot.n)]);
+    fr.firstChild.outerHTML = "<td>All days</td>";  // "All" on phones is not needed: the cell is short
+    foot.appendChild(fr);
+    cur = { days: days, hi: hi, lo: lo, color: color };
+    draw();
+  }
+
+  function draw() {
+    if (!cur) return;
+    var W = Math.max(300, Math.round(svgBox.clientWidth || 700));
+    var narrow = W < 520, fs = narrow ? 11 : 12.5;
+    var m = { l: narrow ? 56 : 70, r: 10, t: 16, b: 38 };
+    var H = Math.round(W * (narrow ? 0.75 : 0.42)), pw = W - m.l - m.r, ph = H - m.t - m.b;
+    var top = Math.max.apply(null, cur.days.map(function (d) { return Math.max(d.m, d.all); }));
+    var ymax = Math.ceil(top * 100 * 1.12 / 5) * 5 / 100;
+    var X = function (i) { return m.l + (i + 0.5) / 7 * pw; }, Y = function (v) { return m.t + (1 - v / ymax) * ph; };
+    svgBox.innerHTML = "";
+    var svg = el("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H, "font-size": fs }, svgBox);
+    svg.setAttribute("aria-label", "Dot chart: " + document.getElementById("ex-title").textContent + ". " + summary.textContent);
+    var step = ymax > 0.3 ? 0.1 : 0.05;
+    for (var t = 0; t <= ymax + 1e-9; t += step) {
+      el("line", { x1: m.l, x2: m.l + pw, y1: Y(t), y2: Y(t), stroke: "#E5E5E5" }, svg);
+      el("text", { x: m.l - 6, y: Y(t) + fs * 0.35, "text-anchor": "end" }, svg, Math.round(100 * t) + "%");
+    }
+    cur.days.forEach(function (d, i) {
+      el("text", { x: X(i), y: m.t + ph + fs + 8, "text-anchor": "middle" }, svg, narrow ? d.name.slice(0, 3) : d.name);
+    });
+    var yt = el("text", { transform: "translate(" + (narrow ? 12 : 16) + "," + (m.t + ph / 2) + ") rotate(-90)",
+      "text-anchor": "middle", "font-size": fs }, svg);
+    el("tspan", { x: 0, dy: 0 }, yt, "Share of departures");
+    el("tspan", { x: 0, dy: fs + 3 }, yt, "arriving 15+ min late (%)");
+    el("line", { x1: m.l, x2: m.l, y1: m.t, y2: m.t + ph, stroke: "#444444" }, svg);
+    el("line", { x1: m.l, x2: m.l + pw, y1: m.t + ph, y2: m.t + ph, stroke: "#444444" }, svg);
+    el("polyline", { points: cur.days.map(function (d, i) { return X(i) + "," + Y(d.all); }).join(" "), fill: "none",
+      stroke: ALL_LINE, "stroke-width": 2, "stroke-dasharray": "6 4" }, svg);
+    cur.days.forEach(function (d, i) {
+      el("circle", { cx: X(i), cy: Y(d.m), r: narrow ? 5 : 6, fill: cur.color }, svg);
+      var bold = d === cur.hi || d === cur.lo;
+      el("text", { x: X(i), y: Y(d.m) - (narrow ? 9 : 11), "text-anchor": "middle", "font-size": narrow ? fs - 1 : fs - 0.5,
+        "font-weight": bold ? 700 : 400, stroke: "#FFFFFF", "stroke-width": 3, "paint-order": "stroke" }, svg, pct(d.m));
+    });
+  }
+  var lastW = 0;
+  window.addEventListener("resize", function () {
+    if (svgBox.clientWidth !== lastW) { lastW = svgBox.clientWidth; draw(); }
+  });
+  update();
+  lastW = svgBox.clientWidth;
+}
 
 // Figure 9: Model 2's predicted probability of a bad day, one histogram for actual bad days and one for other days,
 // each group's bars adding to 100%, with the 0.5 cutoff, as in output/figures/fig_m2_predicted_probability_by_actual
