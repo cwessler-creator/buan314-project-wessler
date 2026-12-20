@@ -377,22 +377,30 @@ The difference was still present when comparing the same months across the two p
 
 <figure id="fig-m1a">
   <p class="fig-title">Model 1's predictions cover a much narrower range than the actual share late (R-squared 0.20, 58,456 airport-days).</p>
-  <div class="placeholder" role="img" aria-label="Placeholder for Figure 7">
-    <span class="kind">Static figure &middot; Model 1</span>
-    <strong>Figure 7 will go here</strong>
-    <span>Hexagon chart of predicted against actual share late, with the 45-degree line.</span>
+  <!-- Figure 7 is drawn by the script at the end of the page from the data block. -->
+  <div class="chart" id="chart-m1a">
+    <div class="chart-legend" aria-hidden="true">
+      <span class="key"><svg width="30" height="12"><line x1="1" y1="6" x2="29" y2="6" stroke="#222222" stroke-width="1.6" stroke-dasharray="5 3"/></svg><span>45-degree line: predicted equals actual</span></span>
+      <span class="key key-scale"><span class="scale-title">Airport-days in each hexagon (each step up is 10 times as many)</span><span class="scale-bar"></span><span class="scale-ticks"></span></span>
+    </div>
+    <div class="chart-svg" role="img"></div>
   </div>
-  <figcaption>Figure 7: Model 1: predicted against actual share late, with the 45-degree line (58,456 airport-days).</figcaption>
+  <figcaption>Figure 7: Model 1: predicted against actual share late, with the 45-degree line (58,456 airport-days).
+    <span class="chart-source" id="source-m1a"></span></figcaption>
 </figure>
 
 <figure id="fig-m1b">
   <p class="fig-title">Model 1's largest errors are on airport-days that ran much later than predicted (58,456 airport-days).</p>
-  <div class="placeholder" role="img" aria-label="Placeholder for Figure 8">
-    <span class="kind">Static figure &middot; Model 1</span>
-    <strong>Figure 8 will go here</strong>
-    <span>Hexagon chart of prediction errors against predicted share late.</span>
+  <!-- Figure 8 is drawn by the script at the end of the page from the data block. -->
+  <div class="chart" id="chart-m1b">
+    <div class="chart-legend" aria-hidden="true">
+      <span class="key"><svg width="30" height="12"><line x1="1" y1="6" x2="29" y2="6" stroke="#222222" stroke-width="1.6" stroke-dasharray="5 3"/></svg><span>Error of zero</span></span>
+      <span class="key key-scale"><span class="scale-title">Airport-days in each hexagon (each step up is 10 times as many)</span><span class="scale-bar"></span><span class="scale-ticks"></span></span>
+    </div>
+    <div class="chart-svg" role="img"></div>
   </div>
-  <figcaption>Figure 8: Model 1: prediction errors against predicted share late (58,456 airport-days).</figcaption>
+  <figcaption>Figure 8: Model 1: prediction errors against predicted share late (58,456 airport-days).
+    <span class="chart-source" id="source-m1b"></span></figcaption>
 </figure>
 
 <p>Model 2, bad day (linear probability model): The second model predicts the likelihood of an airport having a bad day. It has an R-squared of 0.1073. The predicted probabilities range from -0.13 to 0.86 (Figure 9).
@@ -576,7 +584,122 @@ Its overall accuracy was 84.98%, which was only slightly higher than the 84.74% 
                    per: "month", years: true, labelAbove: true, yearsNote: yearsNote(DATA.views.fig8) });
   figure5(DATA);
   figure6(DATA);
+  modelHex(DATA, { view: "m1_predicted_vs_actual", chart: "chart-m1a", source: "source-m1a", diagonal: true });
+  modelHex(DATA, { view: "m1_errors_vs_predicted", chart: "chart-m1b", source: "source-m1b", diagonal: false });
 })();
+
+// Figures 7 and 8: Model 1's predicted share late against the actual share late (with the 45-degree line), and its
+// prediction errors against the predicted share late, as hexagons, as in output/figures/fig_m1_predicted_vs_actual and
+// fig_m1_errors_vs_predicted (scripts/13_model_share_late.py). Static: no hover.
+function modelHex(DATA, o) {
+  "use strict";
+  var V = DATA.views && DATA.views[o.view], root = document.getElementById(o.chart);
+  if (!V || !root) return;
+  var SVGNS = "http://www.w3.org/2000/svg";  // the SVG namespace name, not an address that is loaded
+  var COUNT_COLORS = ["#E6E6E6", "#9AA3AE", "#4B5D73", "#00204C"];  // as in scripts/13_model_share_late.py
+  var nf = function (n) { return Number(n).toLocaleString("en-US"); };
+  var svgBox = root.querySelector(".chart-svg");
+  function hex2rgb(h) { return [1, 3, 5].map(function (i) { return parseInt(h.substr(i, 2), 16); }); }
+  var STOPS = COUNT_COLORS.map(hex2rgb);
+  function colorAt(t) {
+    t = Math.max(0, Math.min(1, t)) * (STOPS.length - 1);
+    var i = Math.min(Math.floor(t), STOPS.length - 2), f = t - i;
+    return "rgb(" + STOPS[i].map(function (a, k) { return Math.round(a + f * (STOPS[i + 1][k] - a)); }).join(",") + ")";
+  }
+  var max = Math.max.apply(null, V.hexagons.map(function (h) { return h[2]; }));
+  var cc = function (n) { return colorAt(max > 1 ? Math.log(n) / Math.log(max) : 0); };  // log scale, as LogNorm
+  // the count scale, in the same form as Figure 1's
+  var bar = root.querySelector(".scale-bar"), ticks = root.querySelector(".scale-ticks"), steps = [];
+  for (var i = 0; i <= 10; i++) steps.push(colorAt(i / 10) + " " + (i * 10) + "%");
+  bar.style.background = "linear-gradient(to right, " + steps.join(", ") + ")";
+  [1, 10, 100, 1000].filter(function (v) { return v <= max; }).forEach(function (v) {
+    var sp = document.createElement("span");
+    sp.style.left = (100 * Math.log(v) / Math.log(max)) + "%"; sp.textContent = nf(v); ticks.appendChild(sp);
+  });
+  document.getElementById(o.source).textContent = "Source: U.S. DOT Bureau of Transportation Statistics, Marketing " +
+    "Carrier On-Time Performance, via Kaggle \u201cFlight Status Prediction\u201d (R. Mulla, version 4); processed file " +
+    "data/processed/airport_days.parquet. Rows: " + nf(V.rows) + " airport-days with the target and all seven predictors " +
+    "(of " + nf(DATA.views.fig4.rows_in_file) + "); each is one point in a hexagon. Model: ordinary linear regression of " +
+    "share late on the seven predictors in documentation/model_plan.md; scripts/13_model_share_late.py.";
+
+  function el(name, attrs, parent, text) {
+    var e = document.createElementNS(SVGNS, name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  var e = V.extent, sx = (e[1] - e[0]) / V.gridsize[0], sy = (e[3] - e[2]) / V.gridsize[1];  // as hexbin
+  // axis ranges as matplotlib sets them: the data (and the 45-degree line) plus 5% on each side
+  var pad = function (a, b) { var d = 0.05 * (b - a); return [a - d, b + d]; };
+  var xr = o.diagonal ? pad(0, 1) : pad(e[0], e[1]), yr = o.diagonal ? pad(0, 1) : pad(e[2], e[3]);
+
+  function draw() {
+    var W = Math.max(300, Math.round(svgBox.clientWidth || 700));
+    var narrow = W < 520, fs = narrow ? 11 : 12.5;
+    var m = { l: narrow ? 64 : 78, r: narrow ? 10 : 16, t: 10, b: narrow ? 62 : 48 };
+    var H = Math.round(W * (narrow ? 0.95 : 0.72)), pw = W - m.l - m.r, ph = H - m.t - m.b;
+    var X = function (v) { return m.l + (v - xr[0]) / (xr[1] - xr[0]) * pw; };
+    var Y = function (v) { return m.t + (yr[1] - v) / (yr[1] - yr[0]) * ph; };
+    svgBox.innerHTML = "";
+    var svg = el("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H, "font-size": fs }, svgBox);
+    svg.setAttribute("aria-label", o.diagonal
+      ? "Hexagon chart of Model 1's predicted share late against the actual share late, with the 45-degree line."
+      : "Hexagon chart of Model 1's prediction errors against the predicted share late, with a line at zero error.");
+    var xs = o.diagonal ? 0.2 : (narrow ? 0.1 : 0.05), ys = 0.2;
+    var fmtX = function (v) { return Math.round(100 * v) + "%"; };
+    var fmtY = o.diagonal ? fmtX : function (v) { var r = Math.round(100 * v); return r > 0 ? "+" + r : String(r); };
+    for (var t = Math.ceil(xr[0] / xs - 1e-9) * xs; t <= xr[1] + 1e-9; t += xs) {
+      el("line", { x1: X(t), x2: X(t), y1: m.t, y2: m.t + ph, stroke: "#E5E5E5" }, svg);
+      el("text", { x: X(t), y: m.t + ph + fs + 6, "text-anchor": "middle" }, svg, fmtX(t));
+    }
+    for (t = Math.ceil(yr[0] / ys - 1e-9) * ys; t <= yr[1] + 1e-9; t += ys) {
+      el("line", { x1: m.l, x2: m.l + pw, y1: Y(t), y2: Y(t), stroke: "#E5E5E5" }, svg);
+      el("text", { x: m.l - 6, y: Y(t) + fs * 0.35, "text-anchor": "end" }, svg, fmtY(t));
+    }
+    // hexagons, in hexbin's shape: half a step wide each side, a third of a step high at the points
+    var hw = sx / 2 * pw / (xr[1] - xr[0]), hh = sy / 3 * ph / (yr[1] - yr[0]);
+    var g = el("g", {}, svg);
+    V.hexagons.forEach(function (h) {
+      var cx = X(h[0]), cy = Y(h[1]);
+      el("path", { class: "hex", fill: cc(h[2]), d: "M" + (cx + hw) + "," + (cy + hh / 2) + "L" + cx + "," + (cy + hh) + "L" +
+        (cx - hw) + "," + (cy + hh / 2) + "L" + (cx - hw) + "," + (cy - hh / 2) + "L" + cx + "," + (cy - hh) + "L" +
+        (cx + hw) + "," + (cy - hh / 2) + "Z" }, g);
+    });
+    if (o.diagonal) {
+      el("line", { x1: X(0), y1: Y(0), x2: X(1), y2: Y(1), stroke: "#222222", "stroke-width": 1.6, "stroke-dasharray": "5 3" }, svg);
+      // model fit box, lower right, as in the prototype
+      var lines = ["R-squared = " + V.r_squared.toFixed(3), "RMSE = " + (100 * V.rmse).toFixed(2) + " percentage points",
+                   "n = " + nf(V.rows)];
+      var bf = fs - 1.5, bx = m.l + pw - 8, by = m.t + ph - 8 - 3 * (bf + 3);
+      var box = el("rect", { fill: "#FFFFFF", stroke: "#E5E5E5" }, svg);
+      var tx = el("text", { "text-anchor": "end", "font-size": bf }, svg);
+      lines.forEach(function (s, n) { el("tspan", { x: bx - 6, y: by + 4 + (n + 1) * (bf + 3) - 3 }, tx, s); });
+      var bb = tx.getBBox();
+      box.setAttribute("x", bb.x - 6); box.setAttribute("y", bb.y - 4);
+      box.setAttribute("width", bb.width + 12); box.setAttribute("height", bb.height + 8);
+    } else {
+      el("line", { x1: m.l, x2: m.l + pw, y1: Y(0), y2: Y(0), stroke: "#222222", "stroke-width": 1.6, "stroke-dasharray": "5 3" }, svg);
+    }
+    el("line", { x1: m.l, x2: m.l, y1: m.t, y2: m.t + ph, stroke: "#444444" }, svg);
+    el("line", { x1: m.l, x2: m.l + pw, y1: m.t + ph, y2: m.t + ph, stroke: "#444444" }, svg);
+    var xt = el("text", { x: m.l + pw / 2, y: m.t + ph + fs * 2 + 14, "text-anchor": "middle", "font-size": fs + 0.5 }, svg);
+    var xl = narrow ? ["Predicted share of operated departures", "arriving 15+ min late (%)"]
+                    : ["Predicted share of operated departures arriving 15+ min late (%)"];
+    xl.forEach(function (s, n) { el("tspan", { x: m.l + pw / 2, dy: n ? fs + 3 : 0 }, xt, s); });
+    var yl = o.diagonal ? ["Actual share of operated departures", "arriving 15+ min late (%)"]
+                        : ["Prediction error: actual minus predicted", "(percentage points)"];
+    var yt = el("text", { transform: "translate(" + (narrow ? 12 : 16) + "," + (m.t + ph / 2) + ") rotate(-90)",
+      "text-anchor": "middle", "font-size": fs + 0.5 }, svg);
+    yl.forEach(function (s, n) { el("tspan", { x: 0, dy: n ? fs + 3 : 0 }, yt, s); });
+  }
+  var lastW = 0;
+  window.addEventListener("resize", function () {
+    if (svgBox.clientWidth !== lastW) { lastW = svgBox.clientWidth; draw(); }
+  });
+  draw();
+  lastW = svgBox.clientWidth;
+}
 
 // Figure 6: correlation heat map, lower half, 12 variables, as in output/figures/09_corr_heatmap
 // (scripts/09_explore.py): diverging red-blue scale from -1 to 1, r to 2 decimals in each cell, a dagger where the

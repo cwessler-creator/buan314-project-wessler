@@ -265,7 +265,7 @@ def heatmap(x, r, n, rows):
            "Status Prediction\" (R. Mulla, version 4); processed file data/processed/airport_days.parquet. "
            f"Rows: {rows:,} airport-days; each cell uses the rows where both variables are present "
            f"({min(p[3] for p in shown):,} to {max(p[3] for p in shown):,}). Pearson r. \u2020 = true by definition (one variable "
-           "is computed from the other). Not shown: year, month and day of week (categories, see figures 7-9) and "
+           "is computed from the other). Not shown: year, month and day of week (categories, see Figures 3 to 5) and "
            "departures with an arrival result (r = 1.00 with scheduled departures); all 16 variables are in "
            "output/tables/09_corr_matrix.csv. Labels shortened from the codebook.")
     fig.text(0.01, 0.005, "\n".join(textwrap.wrap(cap, 125)), ha="left", va="bottom", fontsize=6.5, color="#555555")
