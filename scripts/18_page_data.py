@@ -151,7 +151,8 @@ def main():
                                    "p75_share_late": p6(r.p75_share_late)} for o, r in ap.iterrows()]}
     records["fig5"] = len(ap)
 
-    overall = {"airport_days": len(t), "mean_share_late": p6(t.share_late.mean()), "mean_delay": m4(t.mean_delay.mean())}
+    overall = {"airport_days": len(t), "rows_in_file": len(d), "mean_share_late": p6(t.share_late.mean()),
+               "mean_delay": m4(t.mean_delay.mean())}
     # Figure 7: day of week
     views["fig7"] = {"overall": overall, "rows": [{"day_of_week": int(k), "day": DAYS[int(k) - 1], **spread(gg)}
                                                   for k, gg in t.groupby("day_of_week")]}
