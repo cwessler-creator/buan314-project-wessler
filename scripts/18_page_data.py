@@ -1,7 +1,8 @@
 """Step 18: the data file for the interactive report (docs/index.html). Changes no data.
 
 Builds, from data/processed/airport_days.parquet, exactly the summaries each view in documentation/interactive_plan.md
-needs, and saves them together as docs/page_data.json. The page gets summaries only, never the 58,534 rows, and no
+needs, saves them together as docs/page_data.json, and writes the same data into the marked block of docs/index.html
+(between "PAGE DATA START" and "PAGE DATA END"), so the page is rebuilt whenever the data change. The page gets summaries only, never the 58,534 rows, and no
 identifier of a person (the only names are airport codes). Variable names carry their documentation/codebook.md label.
 
 Views and what each gets (rows: airport-days with an outcome, 58,521, unless stated):
@@ -37,6 +38,9 @@ import pandas as pd  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data" / "processed" / "airport_days.parquet"
 OUT = ROOT / "docs" / "page_data.json"
+PAGE = ROOT / "docs" / "index.html"
+START = "<!-- PAGE DATA START"
+END = "<!-- PAGE DATA END -->"
 CODEBOOK = ROOT / "documentation" / "codebook.md"
 DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
@@ -95,6 +99,18 @@ def models(d):
     _, pred1, resid1, r2_1, rmse1, n, _ = m1.fit(x, m.share_late.astype(float))
     _, pred2, _, r2_2, _, _, _ = m1.fit(x, m.bad_day.astype(float))
     return m, pred1, resid1, r2_1, rmse1, n, pred2, r2_2
+
+
+def write_page(text):
+    """Replace everything between the PAGE DATA START and END markers in docs/index.html with the data block."""
+    html = PAGE.read_text()
+    assert html.count(START) == 1 and html.count(END) == 1, "docs/index.html needs exactly one pair of PAGE DATA markers"
+    a, b = html.index(START), html.index(END)
+    head = html[a:html.index("-->", a) + 3]  # keep the START comment as written
+    safe = text.replace("</", "<\\/")  # so the data can never close the <script> element early
+    block = f'{head}\n<script type="application/json" id="page-data">{safe}</script>\n'
+    PAGE.write_text(html[:a] + block + html[b:])
+    print(f"Wrote the data block into docs/index.html: {PAGE.stat().st_size:,} bytes in all")
 
 
 def main():
@@ -195,6 +211,10 @@ def main():
     views["m2_predicted_probability"] = {
         "rows": int(n), "r_squared": m4(r2_2), "cutoff": 0.5, "bin_width": 0.02,
         "airport_days_no": int((yb == 0).sum()), "airport_days_yes": int((yb == 1).sum()),
+        "confusion": {"actual_no_predicted_no": int(((pred2 < 0.5) & (yb == 0)).sum()),
+                      "actual_no_predicted_yes": int(((pred2 >= 0.5) & (yb == 0)).sum()),
+                      "actual_yes_predicted_no": int(((pred2 < 0.5) & (yb == 1)).sum()),
+                      "actual_yes_predicted_yes": int(((pred2 >= 0.5) & (yb == 1)).sum())},
         "bins": [{"from": round(a, 2), "to": round(b, 2), "no": int(c0), "yes": int(c1)}
                  for a, b, c0, c1 in zip(edges[:-1], edges[1:], no, yes)]}
     records["m2_predicted_probability"] = len(no)
@@ -208,8 +228,10 @@ def main():
                      "records": records},
             "labels": {v: lab[v] for v in dict.fromkeys(used) if v in lab},
             "views": views}
-    OUT.write_text(json.dumps(page, separators=(",", ":")))
+    text = json.dumps(page, separators=(",", ":"))
+    OUT.write_text(text)
     print(f"Wrote docs/page_data.json: {OUT.stat().st_size:,} bytes")
+    write_page(text)
     for k, v in records.items():
         print(f"  {k}: {v:,} records")
     print(f"  total: {sum(records.values()):,} records")

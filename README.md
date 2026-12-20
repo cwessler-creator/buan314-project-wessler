@@ -60,7 +60,7 @@ Assumes only Python is installed. Commands are typed in a terminal (Terminal on 
 | `output/tables/` | Every summary table, model table and check, named after the step that wrote it |
 | `output/figures/` | Report figures (PNG and PDF, 6.5 inches wide), named after the sub-question or model |
 | `documentation/` | Proposal, data provenance, data audit, cleaning plan, codebook, wrangling log, EDA plan, interactive plan, model plan, model interpretation, prompt log, postmortem |
-| `docs/` | The interactive report (`index.html`), its color file and its data file (`page_data.json`, written by step 18), for GitHub Pages |
+| `docs/` | The interactive report (`index.html`: one hand-written file with its own styling, script and data; its data block is written by step 18), its color file and a copy of its data (`page_data.json`), for GitHub Pages |
 | `report/static/` | LaTeX source of the static report: `main.tex`, `references.bib`, `sections/` (the text), and `tables/` and `figures/` (written by step 16). To compile, upload the folder to Overleaf and compile `main.tex` |
 | `presentation/` | Slides and the link to the recording |
 | `scratch/` | Quick trials; kept out of Git |
@@ -91,7 +91,7 @@ Run in this order by `scripts/run_all.py`. Each line is taken from the descripti
 | 15 | `15_case_predictions.py` | Both models' predictions for three cases, each value checked against the data's range | `airport_days.parquet`; step 13 and 14 estimates | `output/tables/15_*.csv` |
 | 16 | `16_report_files.py` | Generated files of the static report: LaTeX tables built from the saved model tables, the codebook and wrangling log as appendix tables, and copies of the figures it uses | step 13, 14 and 15 tables; `documentation/codebook.md`, `documentation/wrangling_log.md`; step 09-14 figures | `report/static/tables/*.tex`, `report/static/figures/*.pdf`, `output/tables/16_report_numbers.csv` (numbers the report text uses that no earlier table stores) |
 | 17 | `17_number_audit.py` | Number audit: every number in the report text with its sentence, source file and cell, checked against that file | `report/static/` text; `output/tables/*`; `documentation/wrangling_log.md` | `documentation/number_audit.md` |
-| 18 | `18_page_data.py` | Data file for the interactive report: exactly the summaries each view in `documentation/interactive_plan.md` needs (hexagon counts, bin counts, group means and percentiles, correlations, explorer sums), with codebook labels | `airport_days.parquet`; `documentation/codebook.md`; step 13 model design | `docs/page_data.json` |
+| 18 | `18_page_data.py` | Data file for the interactive report: exactly the summaries each view in `documentation/interactive_plan.md` needs (hexagon counts, bin counts, group means and percentiles, correlations, explorer sums), with codebook labels | `airport_days.parquet`; `documentation/codebook.md`; step 13 model design; `docs/index.html` | `docs/page_data.json`; the data block inside `docs/index.html` (between the PAGE DATA markers) |
 
 ## Use of AI
 
