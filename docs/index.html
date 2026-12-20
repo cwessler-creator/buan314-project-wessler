@@ -64,6 +64,17 @@ figure { margin: 1.6rem 0; }
 .placeholder strong { color: var(--color-text); }
 .placeholder .kind { font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; }
 .placeholder.explorer { min-height: 24rem; }
+details.fold { margin: .8rem 0; border: 1px solid var(--color-grid); border-radius: 6px; }
+details.fold summary {
+  cursor: pointer; padding: .7rem 1rem; font-weight: 700; font-size: 1.05rem; line-height: 1.3; list-style: none;
+}
+details.fold summary::-webkit-details-marker { display: none; }
+details.fold summary::before { content: "\25B8"; display: inline-block; width: 1.1rem; color: var(--color-edge); }
+details.fold[open] summary::before { content: "\25BE"; }
+details.fold[open] summary { border-bottom: 1px solid var(--color-grid); }
+details.fold summary:focus-visible { outline: 2px solid var(--color-period-2019); outline-offset: 2px; }
+details.fold ol { margin: .8rem 1rem .6rem 0; }
+@media print { details.fold > :not(summary) { display: block; } }
 figcaption { font-size: .93rem; color: var(--color-muted); margin-top: .5rem; }
 /* tables */
 .table-wrap { overflow-x: auto; margin: 1rem 0; }
@@ -311,7 +322,9 @@ A total of 3,925 predictions (6.71%) were below zero, while none were above one.
 </div>
 
 <p>Interpretation (analyst's words):</p>
-<h3>Regression model (predicting share late)</h3>
+<!-- PAGE: the two lists fold out on tap; the sentence on differences that cannot be told apart from zero appears once, after both (analyst's choice, 2026-12-20). -->
+<details class="fold">
+<summary>Regression model (predicting share late)</summary>
 <ol start="1">
   <li>Keeping all other predictors constant, an airport-day with a 7-day average share late (ending 2 days earlier) that is 1 percentage point higher has a predicted share late that is 0.41 percentage points higher (slope 0.413552).</li>
   <li>Holding the other variables constant, an airport-day with a share late 2 days earlier that is 1 percentage point higher has a predicted share late that is 0.16 percentage points higher (slope 0.159891).</li>
@@ -320,9 +333,10 @@ A total of 3,925 predictions (6.71%) were below zero, while none were above one.
   <li>Holding the other predictors constant, an airport-day with 100 additional scheduled departures has a predicted share late that is 0.28 percentage points higher (slope 0.0000284).</li>
   <li>Days and months: The predicted share late on each day or month is compared with Monday or January, respectively, while keeping the other predictors constant. Days: Tuesday -3.08, Wednesday -2.61, Thursday +0.96, Friday +1.26, Saturday -2.10, Sunday +0.04 percentage points. Months: February +2.14, March +0.32, April +1.29, May +1.42, June +3.63, July +2.11, August +1.37, September -1.89, October +0.46, November -1.60, December +2.71 percentage points.</li>
 </ol>
-<p>Some day and month differences cannot be told apart from zero at the 5% level: Sunday and March in the share late model; Sunday, March, April, May, July, August and October in the bad-day model.</p>
+</details>
 
-<h3>Classification model (probability of a bad day)</h3>
+<details class="fold">
+<summary>Classification model (probability of a bad day)</summary>
 <ol start="7">
   <li>Holding all other predictors constant, an airport-day with a 7-day average share late that is 1 percentage point higher has a predicted probability of a bad day that is 1.06 percentage points higher (slope 1.062642).</li>
   <li>Holding the other variables constant, an airport-day with a share late 2 days earlier that is 1 percentage point higher has a predicted probability of a bad day that is 0.37 percentage points higher (slope 0.374775).</li>
@@ -331,6 +345,7 @@ A total of 3,925 predictions (6.71%) were below zero, while none were above one.
   <li>Holding all other predictors constant, an airport-day with 100 additional scheduled departures has a predicted probability of a bad day that is 0.40 percentage points higher (slope 0.0000404).</li>
   <li>Days and months: Each coefficient compares the predicted probability of a bad day with Monday or January, respectively, while holding the other predictors constant. Days: Tuesday -5.26, Wednesday -4.18, Thursday +2.10, Friday +1.91, Saturday -2.69, Sunday +0.19 percentage points. Months: February +2.66, March -0.74, April +1.17, May -0.54, June +3.69, July +1.25, August -0.21, September -2.82, October -0.07, November -4.17, December +4.16 percentage points.</li>
 </ol>
+</details>
 <p>Some day and month differences cannot be told apart from zero at the 5% level: Sunday and March in the share late model; Sunday, March, April, May, July, August and October in the bad-day model.</p>
 
 <h3>Closing statement</h3>
