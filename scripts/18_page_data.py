@@ -172,7 +172,7 @@ def main():
             s = t[(t.year == yr) & t.month.isin(months)].share_late
             same.append({"months": f"{MONTHS[min(months) - 1]}-{MONTHS[max(months) - 1]}", "year": yr,
                          "airport_days": len(s), "mean_share_late": p6(s.mean())})
-    views["fig9"] = {"months": ym, "same_months": same}
+    views["fig9"] = {"rows": len(t), "rows_in_file": len(d), "months": ym, "same_months": same}
     records["fig9"] = len(ym) + len(same)
 
     # Heat map: 66 pairs, pairwise rows, all 58,534 airport-days
