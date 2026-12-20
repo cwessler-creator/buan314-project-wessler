@@ -296,12 +296,17 @@ However, some of these differences may also be related to which airlines operate
 
 <figure id="fig-q08">
   <p class="fig-title">June had the highest share of late departures (23.5%, 6,660 airport-days) and September the lowest (13.4%, 4,435); average delay ran from 10.57 minutes in June to -0.09 minutes in September.</p>
-  <div class="placeholder" role="img" aria-label="Placeholder for Figure 4">
-    <span class="kind">Static figure &middot; sub-question 8</span>
-    <strong>Figure 4 will go here</strong>
-    <span>Share late and average delay by month.</span>
+  <!-- Figure 4 is drawn by the script at the end of the page from the data block (views.fig8). Static: no interaction. -->
+  <div class="chart" id="chart-q08">
+    <div class="chart-legend" aria-hidden="true">
+      <span class="key"><svg width="14" height="12"><circle cx="7" cy="6" r="4.5" fill="#8C8C8C"/></svg>Mean</span>
+      <span class="key"><svg width="28" height="12"><line x1="1" y1="6" x2="27" y2="6" stroke="#BDBDBD" stroke-width="3"/></svg>Middle half of airport-days</span>
+      <span class="key"><svg width="24" height="12"><line x1="1" y1="6" x2="23" y2="6" stroke="#444444" stroke-width="1.2" stroke-dasharray="4 3"/></svg>Mean of all airport-days</span>
+    </div>
+    <div class="chart-svg" role="img"></div>
   </div>
-  <figcaption>Figure 4: Mean share late and mean arrival delay by month (58,521 airport-days).</figcaption>
+  <figcaption>Figure 4: Mean share late and mean arrival delay by month (58,521 airport-days).
+    <span class="chart-source" id="source-q08"></span></figcaption>
 </figure>
 <p>Figure 4. June had the highest average share late at 23.49% (6,660 airport-days), while September had the lowest at 13.39% (4,435). It is important to note that June and July include data from three years, while the other months only include data from two years.</p>
 
@@ -535,7 +540,24 @@ Its overall accuracy was 84.98%, which was only slightly higher than the 84.74% 
   figure2(DATA);
   twoPanel(DATA, { view: "fig7", chart: "chart-q07", source: "source-q07", key: "day_of_week", name: "day",
                    per: "day of week" });
+  twoPanel(DATA, { view: "fig8", chart: "chart-q08", source: "source-q08", key: "month", name: "month_name",
+                   per: "month", years: true, labelAbove: true, yearsNote: yearsNote(DATA.views.fig8) });
 })();
+
+// The caption's last sentence for Figure 4, from the years each month covers (as in scripts/11_figures.py).
+function yearsNote(V) {
+  if (!V) return "";
+  var words = ["", "one", "two", "three", "four"], counts = {};
+  V.rows.forEach(function (r) { (counts[r.years.length] = counts[r.years.length] || []).push(r.month); });
+  var most = Object.keys(counts).map(Number).sort(function (a, b) { return counts[a].length - counts[b].length; });
+  var full = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
+              "November", "December"];
+  var few = most[0], rest = most[most.length - 1];
+  if (most.length !== 2) return "";
+  var names = counts[few].map(function (m) { return full[m - 1]; });
+  return " Each month pools the years shown under it: " + names.join(" and ") + " " + words[few] +
+    " years, the other months " + words[rest] + ".";
+}
 
 // Figure 2: airports ranked by mean share late, each with the middle half of its airport-days (25th to 75th
 // percentile), as in output/figures/fig_q05_airports_share_late (scripts/11_figures.py). The toggle switches between
@@ -748,7 +770,7 @@ function twoPanel(DATA, o) {
         var mark = i === iMax || i === iMin;
         el("circle", { cx: X(i), cy: Y(val), r: narrow ? 4.2 : 5, fill: mark ? DARK : LIGHT }, svg);
         if (mark) {
-          var text = P.fmt(val) + ((o.note && o.note[k] && o.note[k][rows[i][o.key]]) || "");
+          var text = P.fmt(val) + (k === 1 && val < 0 ? " (below 0)" : "");  // as the prototype marks a mean below zero
           var a = (o.labelAbove || narrow) ? { x: X(i), y: Y(val) - 9, "text-anchor": "middle" }  // phones: above, to clear the next dot
             : { x: X(i) + 9, y: Y(val) + fs * 0.35 };
           el("text", Object.assign(a, { "font-weight": 700, "font-size": narrow ? fs - 1 : fs, stroke: "#FFFFFF",
@@ -769,7 +791,9 @@ function twoPanel(DATA, o) {
       el("text", { x: X(i), y: base + fs + 6, "text-anchor": "middle" }, svg, narrow ? name.slice(0, 3) : name);
       if (o.years) {
         var yt = el("text", { x: X(i), y: base + 2 * fs + 10, "text-anchor": "middle", "font-size": fs - 2, fill: "#555555" }, svg);
-        r.years.forEach(function (yv, j) { el("tspan", { x: X(i), dy: j ? fs - 1 : 0 }, yt, String(yv)); });
+        r.years.forEach(function (yv, j) {  // phones: two-digit years so the columns do not run together
+          el("tspan", { x: X(i), dy: j ? fs - 1 : 0 }, yt, narrow ? "\u2019" + String(yv).slice(2) : String(yv));
+        });
       }
     });
     if (o.years) el("text", { x: m.l - 6, y: base + 2 * fs + 10, "text-anchor": "end", "font-size": fs - 2, fill: "#555555" }, svg, "Years:");
