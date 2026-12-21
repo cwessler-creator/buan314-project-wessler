@@ -1,111 +1,161 @@
 # Postmortem evidence
 
-Counts taken from the record only: the two prompt logs, the two wrangling logs and the two commit histories. No ratings, explanations or judgments.
+Counted from this project's records only: `documentation/prompt_log.md`, `documentation/wrangling_log.md`, this repository's commit history, and this session's chat history (the saved transcript, from its first message on 2026-12-18 at 1:26 p.m. MST). The earlier project's folder was not used. No ratings, explanations or judgments.
 
-**Entry numbers.** `A###` is the nth dated row of the earlier project's prompt log (`../buan314-370-project-wessler/documentation/prompt_log.md`, 221 rows, 2026-11-27 to 2026-12-20). `B###` is the nth dated row of this project's `documentation/prompt_log.md` (104 rows, 2026-12-18 to 2026-12-20, before this entry). Count the table rows that start with a date, from the top.
+This replaces the first version (commit 99cc427), which also used the earlier project's records. What changed is listed at the end.
+
+**Entry numbers.** `B###` is the nth row of `documentation/prompt_log.md` that starts with a date, counted from the top. B001-B105 were written at the time. B106-B113 are the eight prompts sent before the project rules, added on 2026-12-20 at the end of the log, so they come last although they were sent first. Times are the send times in the chat (MST).
 
 **How each column was counted.**
-- **Prompts:** every log row assigned to the task (the lists are at the end). Rows the earlier project logged while relaying work for this project (A128-A221) count under the task they concern. A010 is dated "2026-11-27 to 2026-11-28" in the log and is counted under its first date.
-- **Asked again or corrected:** rows where your message repeats an earlier request or changes something I had produced.
-- **Checkpoints failed on the first try:** course checkpoint lists where the log records any item not met the first time it was checked.
-- **Errors of mine you caught:** errors the log records as pointed out in your message, or in a note you pasted from the other session. Each is quoted below.
-- **Sent back to an earlier part:** rows where work on the task changed a file or decision that belongs to an earlier part.
+- **Prompts:** the log rows assigned to the task (lists at the end), plus the chat messages that have no log row of their own (listed below).
+- **Asked again or corrected:** your message repeats a request already done, or changes something I produced.
+- **Checkpoints failed on the first try:** cards headed "Checkpoint" where the record shows an item not met the first time it was checked.
+- **Errors of mine you caught:** your message points out something wrong in my work, or my reply says you found it. Each one is quoted below.
+- **Sent back to an earlier part:** work on the task changed a file or decision that belongs to an earlier part.
 
-Rows are counted under the task the log row concerns. Where an error came from an earlier task, the quote names that task.
+A row is counted under the task it concerns. Where an error started in an earlier task, its quote names that task.
 
-| Task | Prompts (dates, rows per date) | Asked again or corrected | Checkpoints failed on first try | Errors of mine you caught | Sent back to an earlier part |
+| Task | Prompts (log date: rows) | Asked again or corrected | Checkpoints failed on first try | Errors of mine you caught | Sent back to an earlier part |
 |---|---|---|---|---|---|
-| Brainstorming research questions | 0 (no record) | no record | no record | no record | no record |
-| Refining the problem statements | 22 (2026-11-27 (2); 2026-11-29 (4); 2026-11-30 (7); 2026-12-18 (9)) | 0 | no record | 0 | 0 |
-| Searching for data | 0 (no record) | no record | no record | no record | no record |
-| Checking data viability | 8 (2026-11-27 (5); 2026-12-18 (3)) | 0 | no record | 0 | 1: A006 (2026-11-27) |
-| Collecting data and recording provenance | 12 (2026-11-28 (6); 2026-11-30 (4); 2026-12-18 (2)) | 1: A015 (2026-11-28) | no record | 0 | 0 |
-| Cleaning and preprocessing | 28 (2026-11-28 (1); 2026-11-29 (15); 2026-11-30 (3); 2026-12-18 (9)) | 0 | no record | 0 | 0 |
-| Building the codebook (with the validation script) | 14 (2026-11-30 (6); 2026-12-18 (8)) | 0 | no record | 0 | 1: B016 (2026-12-18) |
-| Exploratory analysis | 31 (2026-11-30 (18); 2026-12-02 (1); 2026-12-07 (1); 2026-12-18 (11)) | 0 | no record | 0 | 1: A075 (2026-11-30) |
-| Prototyping the visualizations (with the interaction trial and interactive plan) | 52 (2026-11-30 (1); 2026-12-02 (6); 2026-12-17 (9); 2026-12-18 (36)) | 3: A151 (2026-12-18), B028 (2026-12-18), B039 (2026-12-18) | 2: A098 (2026-12-17), B046 (2026-12-18) | 2: A151 and B039 (2026-12-18, one error); B028 (2026-12-18) | 1: B042 (2026-12-18) |
-| The interactive HTML report | 33 (2026-12-20 (33)) | 1: B094 (2026-12-20) | 0 of 1: B099 (2026-12-20) met on first try | 1: A207 (2026-12-20) | 2: B085 (2026-12-20), B094 (2026-12-20) |
-| Regression models | 32 (2026-12-17 (10); 2026-12-18 (22)) | 0 | 2: A106 (2026-12-17), B061 (2026-12-18; also relayed in A169, 2026-12-18) | 0 | 1: A157 with B049-B051 (2026-12-18) |
-| Version control and GitHub (with the Part 3 setup) | 11 (2026-11-27 (3); 2026-11-28 (2); 2026-12-17 (2); 2026-12-18 (4)) | 2: A088 (2026-12-17), A089 (2026-12-17) | no record | 0 | 0 |
-| The replication package | 16 (2026-12-17 (7); 2026-12-18 (3); 2026-12-19 (6)) | 0 | 2: A114 (2026-12-17), B067 (2026-12-19) | 0 | 0 |
-| The static report in LaTeX | 45 (2026-12-17 (3); 2026-12-18 (20); 2026-12-19 (16); 2026-12-20 (6)) | 2: B075 (2026-12-19), B080 (2026-12-19) | no record | 3: A186 with B075 (2026-12-18, 2026-12-19); B075 (2026-12-19); A182 with B070 (2026-12-18, 2026-12-19) | 2: B069 (2026-12-19), B075 (2026-12-19) |
-| Preparing the presentation | 8 (2026-12-20 (8)) | 0 | no record | 0 | 1: B103 with B104 (2026-12-20) |
-| Not one of the fifteen tasks | 13 (2026-12-17 (3); 2026-12-18 (7); 2026-12-20 (3)) | 1: A124 (2026-12-18) | - | 0 | - |
+| Brainstorming research questions | no record | no record | no record | no record | no record |
+| Refining the problem statements | 5 log rows (2026-12-18: 5) | 0 | no record | 0 | 0 |
+| Searching for data | 1 log row (2026-12-18: 1) | 0 | no record | 0 | 0 |
+| Checking data viability | 5 log rows (2026-12-18: 5) | 0 | no record | 0 | 1: B112 (2026-12-18) |
+| Collecting data and recording provenance | 2 log rows (2026-12-18: 2) | 0 | no record | 0 | 0 |
+| Cleaning and preprocessing | 7 log rows (2026-12-18: 7) | 0 | no record | 0 | 0 |
+| Building the codebook (with the validation script) | 4 log rows (2026-12-18: 4) | 0 | no record | 0 | 1: B016 (2026-12-18) |
+| Exploratory analysis | 6 log rows (2026-12-18: 6) | 0 | no record | 0 | 0 |
+| Prototyping the visualizations (with the interaction trial and interactive plan) | 25 log rows (2026-12-18: 25); plus 1 chat message with no log row (2026-12-18 22:02 MST) | 1: B028 (2026-12-18) | 1 of 1: B046 (2026-12-18) | 0 | 1: B042 (2026-12-18) |
+| The interactive HTML report | 15 log rows (2026-12-20: 15); plus 1 chat message with no log row (2026-12-20 14:59 MST) | 2: B090 (2026-12-20), B094 (2026-12-20) | 0 of 1: B099 (2026-12-20) passed | 1: B094 (2026-12-20) | 2: B085 (2026-12-20), B094 (2026-12-20) |
+| Regression models | 11 log row (2026-12-18: 11; the chat shows 10 of them sent 2026-12-19) | 0 | 1 of 1: B061 (2026-12-18 in the log; sent 2026-12-19 14:04) | 0 | 0 |
+| Version control and GitHub (with the folder setup) | 3 log rows (2026-12-18: 3) | 0 | no record | 0 | 0 |
+| The replication package | 6 log rows (2026-12-19: 6) | 0 | 1 of 1: B067 (2026-12-19) | 0 | 0 |
+| The static report in LaTeX | 16 log rows (2026-12-19: 14; 2026-12-20: 2); plus 2 chat messages with no log row (2026-12-20 13:32, 2026-12-20 13:33 MST) | 2: B075 (2026-12-19), B080 (2026-12-19) | no record | 2: B070 (2026-12-19), B075 (2026-12-19) | 2: B069 (2026-12-19), B075 (2026-12-19) |
+| Preparing the presentation | 5 log rows (2026-12-20: 5); plus 1 chat message with no log row (2026-12-20 18:22 MST) | 0 | no record | 0 | 1: B103 with B104 (2026-12-20) |
+| Not one of the fifteen tasks | 2 log rows (2026-12-18: 1; 2026-12-20: 1); plus 1 chat message with no log row (2026-12-20 18:25 MST, the postmortem card sent a second time) | - | - | - | - |
+
+## The rows added for prompts sent before the rules
+
+| Row | Sent (MST) | Prompt | Task |
+|---|---|---|---|
+| B106 | 2026-12-18 1:26 p.m. | Prompt 1.3: draft three problem statements | Refining the problem statements |
+| B107 | 2026-12-18 1:31 p.m. | Prompt 1.4: check the statements against the five parts | Refining the problem statements |
+| B108 | 2026-12-18 1:36 p.m. | Prompt 2.1: search for data sets | Searching for data |
+| B109 | 2026-12-18 1:48 p.m. | Prompt 2.2: inspect the five files | Checking data viability |
+| B110 | 2026-12-18 1:59 p.m. | Prompt 2.3: correlation matrix | Checking data viability |
+| B111 | 2026-12-18 2:17 p.m. | Prompt 2.4: score the eleven criteria | Checking data viability |
+| B112 | 2026-12-18 2:25 p.m. | "Option A" | Checking data viability |
+| B113 | 2026-12-18 2:27 p.m. | "Update proposal.md" | Checking data viability |
+
+Prompt 3.1 (folder layout, sent 2:30 p.m.) was already in the log as B001, so it was not added again.
+
+## Chat messages with no log row of their own
+
+| Sent (MST) | Message | Counted under |
+|---|---|---|
+| 2026-12-18 22:02 | "Install plotly" (B044 records "Installed plotly 7.2.0 (approved)") | Prototyping the visualizations |
+| 2026-12-20 13:32 | "i dowloaded now what do i do" | The static report in LaTeX |
+| 2026-12-20 13:33 | the path of the downloaded PDF, `BUAN_314_Final_Project.pdf` | The static report in LaTeX |
+| 2026-12-20 14:59 | the card asking to fetch the published page and check every link ("Constraints: Report only.") | The interactive HTML report |
+| 2026-12-20 18:22 | "Something went wrong while you were working. Please continue from where you left off." | Preparing the presentation |
+| 2026-12-20 18:25 | the postmortem card, sent a second time after "[Request interrupted by user]" | Not one of the fifteen tasks |
+
+## Dates that differ between the log and the chat
+
+B053-B062 (ten rows for the regression models) are dated 2026-12-18 in the log. The chat shows them sent on 2026-12-19, from 1:00 p.m. (B053) to 2:17 p.m. (B062). Every other row's date matches the chat. The rows were left as they are.
 
 ## Errors of mine you caught, quoted
 
-1. **Heat map title wording (prototyping the visualizations).** A151, 2026-12-18: "(pasted: the new project's note that the suggested title's "last 7 days" does not match the variable, the 7-day average ending 2 days before)" / "Agreed the note is right and the assistant's suggested wording was imprecise; gave a corrected title sentence." The title had been set in B038, 2026-12-18: "Use this as the heat map title: An airport's last 7 days of delays track its share late (r = 0.39) more closely than its traffic does (r = 0.11)". It was replaced in B039, 2026-12-18: "Use this as the heat map title: An airport's 7-day average share late, ending 2 days before, tracks its share late (r = 0.39) more closely than its traffic does (r = 0.11)".
-2. **Dashed-line label in Figure 5, later report Figure 2 (prototyping the visualizations).** A149, 2026-12-18: "Noted one wording point (the dashed line is the mean of all 58,521 airport-days, labeled "All 74 airports")." B028, 2026-12-18: "Figure 5 looks good. One change: label the dashed line "All airport-days: 19.6%" instead of "All 74 airports"."
-3. **Titles of the three model figures (the error comes from the regression-models task; caught during the static report).** A186, 2026-12-18: "flagged the three model figures' descriptive titles (course standard 1)". B075, 2026-12-19: "Two figure fixes, then rerun the figures and the report files: 1. Use these as the titles of the three model figures: ..."
-4. **Hidden September label in the month-by-month figure (the error comes from the prototyping task; caught during the static report).** A186, 2026-12-18: "the September 2019 label hidden behind the box in the month-by-month figure". B075, 2026-12-19: "In fig_q09, the "September 2019: 13.2% (n = 2,216)" label is partly hidden behind the "Same months compared" box. Move one of them so both can be read."
-5. **In-scope count of clock-time mismatches (static report).** A182, 2026-12-18: "gave in-scope wording for the unusual-value counts (0, 376, and 61 from the wrangling log, which the session said had no count)". B070, 2026-12-19: "Corrected my earlier statement that the 107 had no in-scope count (it is 61)."
-6. **Figure numbers in the heat map caption (the error comes from the prototyping task; caught during the HTML report).** A207, 2026-12-20: "pointed out that the PDF's heat map image still says "figures 7-9", which in the report means the model figures; gave a fix to send with Card 7". B094, 2026-12-20: "In the heat map prototype (scripts/09_explore.py), change "see figures 7-9" in the caption to "see Figures 3 to 5", to match the report's numbering and the page."
+1. **In-scope count of the clock-time mismatches (static report).** B070, 2026-12-19 (sent 3:12 p.m.): "Corrected my earlier statement that the 107 had no in-scope count (it is 61)." My reply in the chat, 3:12 p.m.: "A correction: last time I said the 107 clock mismatches had no in-scope count. That was wrong; the table has it, and it's 61, as you found."
+2. **Hidden September label in the month-by-month figure (the error started in prototyping the visualizations; caught during the static report).** B075, 2026-12-19 (sent 3:48 p.m.): "In fig_q09, the "September 2019: 13.2% (n = 2,216)" label is partly hidden behind the "Same months compared" box. Move one of them so both can be read."
+3. **Figure numbers in the heat map caption (the error started in prototyping the visualizations; caught during the HTML report).** B094, 2026-12-20 (sent 2:32 p.m.): "In the heat map prototype (scripts/09_explore.py), change "see figures 7-9" in the caption to "see Figures 3 to 5", to match the report's numbering and the page." Commit c0620e3, 2026-12-20: "Fix the heat map caption's figure numbers, and draw Figures 7 and 8 on the page".
 
 ## The other counted rows, quoted
 
 **Asked again or corrected**
-- A015, 2026-11-28: "i downloaded the 5 files yestreday" / "Recorded 2026-11-27 as the download date of the five data files."
-- A088, 2026-12-17: "no i need you to fix the prompt logs ..." / "Declined to remove prompt log entries or rewrite the GitHub history; offered other options."
-- A089, 2026-12-17: "no I need you to wipe it ..." / "Explained how log entries and Git history can be removed, without doing it."
-- A124, 2026-12-18: "can you give the full card with the context, ask, contraints and verify" (after A123 gave the cards).
-- B080, 2026-12-19: the B077 request sent again / "Already done in commit 9719e7d; confirmed all four parts are in place".
-- A151, B028, B039, B075 and B094 are quoted in the errors list above.
+- B028, 2026-12-18 (sent 9:06 p.m.): "Figure 5 looks good. One change: label the dashed line "All airport-days: 19.6%" instead of "All 74 airports"."
+- B075, 2026-12-19 (sent 3:48 p.m.): "Use these as the titles of the three model figures:" (and the label fix quoted above).
+- B080, 2026-12-19 (sent 4:17 p.m.): your B077 message sent again / "Already done in commit 9719e7d; confirmed all four parts are in place".
+- B090, 2026-12-20 (sent 2:09 p.m.): "For Figure 2's caption: when the toggle shows all 74 airports, change the first sentence to "Figure 2: Mean share late for all 74 airports, with the middle half of each airport's days." Keep my wording for the starting view."
+- B094: quoted above.
+- **Not counted:** B039, 2026-12-18 (sent 9:42 p.m.) replaced the heat map title you had sent in B038. My reply to B038 had flagged that title: "One wording point, flagged but not changed: the variable behind 0.39 is the 7-day average *ending 2 days before* the airport-day, not the last 7 days up to that day."
 
-**Checkpoints failed on the first try**
-- A098, 2026-12-17 (Part 7): "Two open points: figures 5 and 12 have small text for a slide."
-- B046, 2026-12-18 (Part 7): "all items met except that figure 4 has not had the formal review (four questions and standards) the other five had."
-- A106, 2026-12-17 (Part 8): "1, 3, 4 and 5 met; 2 partly met ...; 6 not met (interpretation not in the analyst's words)."
-- B061, 2026-12-18 (Part 8): "mean_delay_lag2 came out opposite in both models; explanation left to the analyst". A169, 2026-12-18, relays the same check: "five of six met".
-- A114, 2026-12-17 (Part 9): "2 not met (needs a real classmate; listed seven questions one might ask)".
-- B067, 2026-12-19 (Part 9): "listed 4 places a classmate could get stuck; classmate test itself left to the analyst."
-- B099, 2026-12-20 (HTML report): every item checked and met.
-- No checkpoint list appears in the record for the other tasks.
+**Checkpoints**
+- B046, 2026-12-18 (sent 10:13 p.m.), prototyping: "all items met except that figure 4 has not had the formal review (four questions and standards) the other five had." Chat: "Four of the five checkpoint items are met."
+- B061, 2026-12-18 in the log (sent 2026-12-19 2:04 p.m.), models: "mean_delay_lag2 came out opposite in both models; explanation left to the analyst". Chat: "Five of the six checkpoint items are met."
+- B067, 2026-12-19 (sent 2:39 p.m.), replication: "listed 4 places a classmate could get stuck; classmate test itself left to the analyst." Chat: "Two of the three checkpoint items are met."
+- B099, 2026-12-20 (sent 3:01 p.m.), HTML report: chat: "All six checkpoint items pass."
+- **Not counted (not headed "Checkpoint"):** B040, 2026-12-18 (sent 9:43 p.m.), the Part 7 requirements check: "heat map not tied to a sub-question".
+- No checkpoint appears in the record for the other tasks.
 
 **Sent back to an earlier part**
-- A006, 2026-11-27 (viability to problem statements): "lets do optiion A, so what does that change" / "new unit, aggregation step, new targets ..., new statements".
-- A075, 2026-11-30 (exploration to viability): "The Prompt 2.3 matrix was not saved, so rebuilt the 13 comparable pairs from raw".
-- B016, 2026-12-18 (codebook to cleaning): "Renamed n_cancelled, n_diverted and n_with_result ... in scripts/06_clean_data.py (where they are created)".
-- B042, 2026-12-18 (visualizations to the exploration plan): "Added sub-question 13 to documentation/eda_plan.md", after B040 found the "heat map not tied to a sub-question".
-- A157 with B049-B051, 2026-12-18 (models to problem statements): A157 "its documentation/proposal.md holds no problem statements"; B050 saved the statements; B051 "Replaced the problem statement quoted in documentation/eda_plan.md".
-- B069, 2026-12-19 (static report to the raw-data audit): "added the 2018-vs-2019 monthly table to scripts/03_audit_raw_data.py".
-- B075, 2026-12-19 (static report to the figure and model scripts): quoted above.
-- B085, 2026-12-20 (HTML report to the interactive plan): "Added the three model figures to the interactive plan".
-- B094, 2026-12-20 (HTML report to the heat map prototype): quoted above.
-- B103 with B104, 2026-12-20 (presentation to the figure scripts): "scripts/11_figures.py and scripts/09_explore.py now also save slide versions".
-- **Not counted (the record does not say what led to it):** the return to the problem statements in A053-A055, 2026-11-30 ("run prompt 1.4 on my three problem statements").
+- B112, 2026-12-18 (sent 2:25 p.m.), viability back to the problem statements: you chose "Option A" after B111's "rescope" recommendation, which proposed revised statements: "Option A: one large airport on one day, predicted the day before".
+- B016, 2026-12-18 (sent 6:54 p.m.), codebook back to cleaning: "Renamed n_cancelled, n_diverted and n_with_result to flights_cancelled, flights_diverted and flights_with_result in scripts/06_clean_data.py (where they are created)". Commit 268ca0c, 2026-12-18: "Rename three airport-day counts to the analyst's flights_ names".
+- B042, 2026-12-18 (sent 9:51 p.m.), prototyping back to the exploration plan: "Add a sub-question", after B040 found the "heat map not tied to a sub-question".
+- B069, 2026-12-19 (sent 3:01 p.m.), static report back to the raw-data audit: "added the 2018-vs-2019 monthly table to scripts/03_audit_raw_data.py".
+- B075, 2026-12-19 (sent 3:48 p.m.), static report back to the figure scripts: quoted above.
+- B085, 2026-12-20 (sent 1:40 p.m.), HTML report back to the interactive plan: "Added the three model figures to the interactive plan".
+- B094, 2026-12-20 (sent 2:32 p.m.), HTML report back to the heat map prototype: quoted above.
+- B103 with B104, 2026-12-20 (sent 3:21 and 3:24 p.m.), presentation back to the figure scripts: "scripts/11_figures.py and scripts/09_explore.py now also save slide versions".
+- **Not counted (the record does not say what led to it):** B049-B051, 2026-12-18 (sent 10:20-10:27 p.m.), saving the problem statements in documentation/proposal.md; B049 found "its three tables are empty headings (no statements saved)".
 
 ## Errors of mine in the record that the record does not show you catching (not counted above)
 
-- A013, 2026-11-28: "First stopped, wrongly concluding from header-only requests that Kaggle needs a sign-in; retested". Commit 4f90192, 2026-11-28: "Correct the download instructions in README and project notes".
-- A120, 2026-12-18 (number audit): "1 does not (a count of 58,510 where fig_12.csv has 58,521 for the same correlation)".
-- A142, 2026-12-18: "corrected the earlier advice to stop using it".
-- A168, 2026-12-18: "Corrected the earlier pointer: next is the Part 8 checkpoint".
-- A177, 2026-12-18: "an error carried over from the assistant's draft" ("bigger impact").
+- B113, 2026-12-18 (sent 2:27 p.m.), chat: "Both corrections I offered turned out to be wrong once I checked your project record."
 - B009, 2026-12-18: "Corrected two of my own checks before saving".
 - B024, 2026-12-18: "The first thirds colors failed under tritanopia (12.3), so they were replaced".
-- B058, 2026-12-18: "corrected my earlier misquote of the bad_day flights_scheduled slope".
-- B101, 2026-12-20: "Fixed a first-draft error (49 airports at a 100-departure cutoff; now 74 at 50 ...)".
-- Commits with no prompt-log row naming the error: 8551cf9, 2026-12-17 (earlier project), "Correct the days-per-weekday range in the interactive plan"; 5953fa2, 2026-12-19 (this project), "Correct the description of the 78 rows left out of the fits".
+- B058, 2026-12-18 in the log (sent 2026-12-19 1:50 p.m.): "corrected my earlier misquote of the bad_day flights_scheduled slope".
+- B101, 2026-12-20: "Fixed a first-draft error (49 airports at a 100-departure cutoff; now 74 at 50".
+- Commit 5953fa2, 2026-12-19, with no log row naming the error: "Correct the description of the 78 rows left out of the fits".
 
-## Wrangling logs
+## Wrangling log
 
-Neither wrangling log records a redo caused by an error. This project's log records one change at your request: the step 12 row says the flights_ names "replace n_cancelled, n_diverted, n_with_result at the analyst's request" (B016, 2026-12-18). The earlier project's log notes that `scripts/09_clean_data.py` "gives the same table as rows 1-9 above (scripts 03, 06, 07 and 08)".
+It records no redo caused by an error. It records one change at your request: the step 12 row says the flights_ names "replace n_cancelled, n_diverted, n_with_result at the analyst's request" (B016, 2026-12-18).
+
+## What changed from the first version
+
+The first version (commit 99cc427) also counted the earlier project's log (A rows). Those rows are gone. In their place are the eight rows added here and the chat.
+
+| Task | Prompts | Asked again or corrected | Checkpoints failed | Errors you caught | Sent back |
+|---|---|---|---|---|---|
+| Brainstorming | no record (unchanged) | no record (unchanged) | no record (unchanged) | no record (unchanged) | no record (unchanged) |
+| Problem statements | 22 → 5 | 0 (unchanged) | no record (unchanged) | 0 (unchanged) | 0 (unchanged) |
+| Searching for data | no record → 1 | no record → 0 | no record (unchanged) | no record → 0 | no record → 0 |
+| Data viability | 8 → 5 | 0 (unchanged) | no record (unchanged) | 0 (unchanged) | 1 → 1 (now B112, was A006) |
+| Collection and provenance | 12 → 2 | 1 → 0 | no record (unchanged) | 0 (unchanged) | 0 (unchanged) |
+| Cleaning | 28 → 7 | 0 (unchanged) | no record (unchanged) | 0 (unchanged) | 0 (unchanged) |
+| Codebook | 14 → 4 | 0 (unchanged) | no record (unchanged) | 0 (unchanged) | 1 (unchanged) |
+| Exploratory analysis | 31 → 6 | 0 (unchanged) | no record (unchanged) | 0 (unchanged) | 1 → 0 |
+| Visualizations | 52 → 25 + 1 chat | 3 → 1 | 2 → 1 | 2 → 0 | 1 (unchanged) |
+| HTML report | 33 → 15 + 1 chat | 1 → 2 | 0 of 1 (unchanged) | 1 → 1 (now B094, was A207) | 2 (unchanged) |
+| Regression models | 32 → 11 | 0 (unchanged) | 2 → 1 | 0 (unchanged) | 1 → 0 |
+| Version control and GitHub | 11 → 3 | 2 → 0 | no record (unchanged) | 0 (unchanged) | 0 (unchanged) |
+| Replication package | 16 → 6 | 0 (unchanged) | 2 → 1 | 0 (unchanged) | 0 (unchanged) |
+| Static report | 45 → 16 + 2 chat | 2 (unchanged) | no record (unchanged) | 3 → 2 | 2 (unchanged) |
+| Presentation | 8 → 5 + 1 chat | 0 (unchanged) | no record (unchanged) | 0 (unchanged) | 1 (unchanged) |
+| Not one of the fifteen | 13 → 2 + 1 chat | 1 → not counted | - | - | - |
+
+Other changes:
+- **Errors caught (static report):** the model-figure titles are no longer counted. Only the earlier project's log (A186) called them an error. Here, B075 counts them as a correction.
+- **Corrections (HTML report):** B090 is newly counted, under the same rule as the other rows.
+- **Corrections (visualizations):** B039 is no longer counted (see above).
+- **Version control and GitHub:** B002 (pasting the rules) moved to "not one of the fifteen tasks".
 
 ## Rows assigned to each task
 
-- **Brainstorming research questions** (0): no record
-- **Refining the problem statements** (22): A001, A002, A027, A028, A029, A030, A042, A043, A044, A045, A053, A054, A055, A128, A129, A130, A137, A158, A159, B049, B050, B051
-- **Searching for data** (0): no record
-- **Checking data viability** (8): A003, A004, A005, A006, A007, A131, A132, A138
-- **Collecting data and recording provenance** (12): A013, A014, A015, A016, A017, A018, A049, A050, A051, A052, B005, B006
-- **Cleaning and preprocessing** (28): A019, A020, A021, A022, A023, A024, A025, A026, A031, A032, A033, A034, A035, A036, A037, A038, A039, A040, A041, A133, A134, B007, B008, B009, B010, B011, B012, B013
-- **Building the codebook (with the validation script)** (14): A046, A047, A048, A056, A057, A058, A135, A136, A139, A140, B014, B015, B016, B017
-- **Exploratory analysis** (31): A059, A060, A061, A062, A063, A064, A065, A066, A067, A068, A069, A070, A071, A072, A073, A074, A075, A076, A083, A085, A141, A142, A143, A144, A145, B018, B019, B020, B021, B022, B023
-- **Prototyping the visualizations (with the interaction trial and interactive plan)** (52): A077, A078, A079, A080, A081, A082, A084, A087, A092, A093, A094, A095, A096, A097, A098, A099, A146, A147, A148, A149, A150, A151, A152, A153, A154, A155, A156, B024, B025, B026, B027, B028, B029, B030, B031, B032, B033, B034, B035, B036, B037, B038, B039, B040, B041, B042, B043, B044, B045, B046, B047, B048
-- **The interactive HTML report** (33): A198, A199, A200, A201, A202, A203, A204, A205, A206, A207, A208, A209, A210, A211, A212, A213, A214, A215, B085, B086, B087, B088, B089, B090, B091, B092, B093, B094, B095, B096, B097, B098, B099
-- **Regression models** (32): A100, A101, A102, A103, A104, A105, A106, A107, A108, A109, A157, A160, A161, A162, A163, A164, A165, A166, A167, A168, A169, B052, B053, B054, B055, B056, B057, B058, B059, B060, B061, B062
-- **Version control and GitHub (with the Part 3 setup)** (11): A008, A009, A010, A011, A012, A088, A089, B001, B002, B003, B004
-- **The replication package** (16): A110, A111, A112, A113, A114, A115, A116, A170, A171, A172, B063, B064, B065, B066, B067, B068
-- **The static report in LaTeX** (45): A117, A118, A119, A120, A121, A173, A174, A175, A176, A177, A178, A179, A181, A182, A183, A184, A185, A186, A187, A188, A189, A190, A191, A192, A193, A194, A195, A196, A197, B069, B070, B071, B072, B073, B074, B075, B076, B077, B078, B079, B080, B081, B082, B083, B084
-- **Preparing the presentation** (8): A216, A217, A218, B100, B101, B102, B103, B104
-- **Not one of the fifteen tasks** (13): A086, A090, A091, A122, A123, A124, A125, A126, A127, A180, A219, A220, A221
+- **Brainstorming research questions:** no record
+- **Refining the problem statements:** B106, B107, B049, B050, B051
+- **Searching for data:** B108
+- **Checking data viability:** B109, B110, B111, B112, B113
+- **Collecting data and recording provenance:** B005, B006
+- **Cleaning and preprocessing:** B007, B008, B009, B010, B011, B012, B013
+- **Building the codebook (with the validation script):** B014, B015, B016, B017
+- **Exploratory analysis:** B018, B019, B020, B021, B022, B023
+- **Prototyping the visualizations (with the interaction trial and interactive plan):** B024, B025, B026, B027, B028, B029, B030, B031, B032, B033, B034, B035, B036, B037, B038, B039, B040, B041, B042, B043, B044, B045, B046, B047, B048
+- **The interactive HTML report:** B085, B086, B087, B088, B089, B090, B091, B092, B093, B094, B095, B096, B097, B098, B099
+- **Regression models:** B052, B053, B054, B055, B056, B057, B058, B059, B060, B061, B062
+- **Version control and GitHub (with the folder setup):** B001, B003, B004
+- **The replication package:** B063, B064, B065, B066, B067, B068
+- **The static report in LaTeX:** B069, B070, B071, B072, B073, B074, B075, B076, B077, B078, B079, B080, B081, B082, B083, B084
+- **Preparing the presentation:** B100, B101, B102, B103, B104
+- **Not one of the fifteen tasks:** B002, B105
