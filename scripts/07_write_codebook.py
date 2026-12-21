@@ -3,8 +3,8 @@
 Reads data/processed/airport_days.parquet (from step 06) and data/raw/readme.html; changes no data.
 One codebook row per column of the processed file. Types, observed ranges and missing shares are computed
 from the processed file. Definitions are quoted from readme.html with the field and line they come from;
-where the dictionary does not define the variable itself, the definition says UNDOCUMENTED and the label is
-left blank for the analyst. The stated ranges below come from the dictionary where it gives one, otherwise
+where the dictionary does not define the variable itself (variables created in this project), the definition says
+"Created in this project; not in the source dictionary (definition in this row)" and the label is the analyst's. The stated ranges below come from the dictionary where it gives one, otherwise
 from the cleaning plan (documentation/cleaning_plan.md); each is checked against the data.
 
 Run from the project folder:  python3 scripts/07_write_codebook.py
@@ -118,7 +118,7 @@ def main():
         elif c in ANALYST_LABEL_DEFINED:  # label from the analyst; the dictionary does define the variable
             definition = quotes[0]
         else:
-            definition = "UNDOCUMENTED (the dictionary does not define this variable). Raw column used: " + ("; ".join(quotes) if quotes else "none")
+            definition = "Created in this project; not in the source dictionary (definition in this row). Raw column used: " + ("; ".join(quotes) if quotes else "none")
         miss = int(d[c].isna().sum())
         bad = 0 if test is None else int((~test()).sum())
         if bad:
@@ -129,7 +129,7 @@ def main():
     out = ["# Codebook", "",
            f"Written by scripts/07_write_codebook.py from data/processed/airport_days.parquet ({n:,} rows, {d.shape[1]} columns; "
            "one row is one large airport on one day) and data/raw/readme.html. Types, observed ranges and missing shares are "
-           "computed from the processed file. Labels come from the dictionary where it defines the variable; the others, and the label of flight_date, were written by the analyst (2026-12-18). UNDOCUMENTED in the definition column means the dictionary does not define the variable.", "",
+           "computed from the processed file. Labels come from the dictionary where it defines the variable; the others, and the label of flight_date, were written by the analyst (2026-12-18). \"Created in this project; not in the source dictionary (definition in this row)\" in the definition column marks a variable made in this project, which the dictionary does not define; the Transformation column gives how it was made.", "",
            "| Name | Label | Type | Units | Allowed values or range | Observed range | Missing | From (raw columns) | Transformation | Definition (source) | Notes |",
            "|---|---|---|---|---|---|---|---|---|---|---|", *rows, "",
            "## Checks", "",

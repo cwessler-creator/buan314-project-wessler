@@ -24,8 +24,8 @@
 
 ## Data
 
-- **Source.** "Flight Status Prediction" by Rob Mulla on Kaggle, version 4 (2022-10-07): <https://www.kaggle.com/datasets/robikscube/flight-delay-dataset-20182022>. It republishes the U.S. Department of Transportation, Bureau of Transportation Statistics, Marketing Carrier On-Time Performance data, January 2018 to 2022. Five parquet files (one per year, 29,193,782 flights, 62 columns) and the data dictionary `readme.html`.
-- **License.** The Kaggle copy is CC0 Public Domain. The BTS terms of use and a requested citation were not found (marked UNVERIFIED in the provenance file).
+- **Source.** "Flight Status Prediction" by Rob Mulla on Kaggle, version 4 (2022-10-07): <https://www.kaggle.com/datasets/robikscube/flight-delay-dataset-20182022>. It republishes the U.S. Department of Transportation, Bureau of Transportation Statistics, Marketing Carrier On-Time Performance data, January 2018 to July 2022 (last date measured from the 2022 file). Five parquet files (one per year, 29,193,782 flights, 62 columns) and the data dictionary `readme.html`.
+- **License.** The Kaggle copy is CC0 Public Domain. Neither publisher states BTS terms of use or a requested citation (checked 2026-12-20; see the provenance file).
 - **How to obtain it.** You do not download anything by hand: step 01 (`scripts/01_download_data.py`) fetches the six files from Kaggle's public address into `data/raw/`, with no account, sign-in or key, checks each against Kaggle's size and checksum, and makes them read-only. About 1.1 GB; an internet connection is needed for that step. Files already in `data/raw/` that match are not downloaded again.
 - Full provenance, checksums and known limits: [documentation/data_provenance.md](documentation/data_provenance.md).
 
