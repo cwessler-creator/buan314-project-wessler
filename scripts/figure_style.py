@@ -47,6 +47,8 @@ MIN_DELTA_E = 15  # smallest CIEDE2000 color difference allowed between categori
 
 
 REPORT_WIDTH = 6.5  # inches: the text width of the LaTeX report
+SLIDE_AREA = (4.55, 2.7)  # inches: the space for a figure on a 4:3 beamer slide (scripts/19_slides.py), so
+                          # slide versions drawn at this size show their text at its true point size
 SIZES = {
     # slide: figures drawn at 10 inches wide for slides
     "slide": {"font.size": 16, "axes.titlesize": 20, "axes.labelsize": 17, "xtick.labelsize": 15, "ytick.labelsize": 15,

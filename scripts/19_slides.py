@@ -8,9 +8,10 @@ lmodern and fontenc are all standard on Overleaf).
 Slides: title; the problem and the decision-maker; the data in brief; Figures 2, 3, 4, 5 and 6 of the report;
 the two models with their fit; findings; limitations and next steps.
 
-The figures keep the report's files. Each figure's own title (above the plot) and source caption (below it) are
-cut off on the slide with LaTeX's trim option, so the plot can be as large as the slide allows: the slide title
-carries the finding and a source line sits under the figure. The cut is measured from the figure's PNG.
+The figures are the slide versions that the figure scripts save next to the report versions
+(output/figures/slide_*.pdf, written by scripts/11_figures.py and scripts/09_explore.py): the same data and drawing
+code, drawn at the slide's figure size so their text shows at its true size, without the figure's own title and
+source caption. The slide title carries the finding; the report caption and the source sit under the figure.
 
 Writes: presentation/slides.tex, presentation/figures/*.pdf (copies), presentation/slides.pdf (if compiled).
 Run from the project folder:  python3 scripts/19_slides.py
@@ -20,7 +21,6 @@ import shutil
 import subprocess
 from pathlib import Path
 
-import matplotlib.image as mpimg
 import numpy as np
 import pandas as pd
 
@@ -152,51 +152,22 @@ def numbers():
     return N
 
 
-# ---------------------------------------------------------------- figures: copy and measure the cut
-BLANK, CAPTION_GRAY = 0.85, 0.25  # row darkness: lighter than BLANK is empty; caption text is gray (about 0.33)
-
-
-def trim_for(name):
-    """Bottom and top cut in bp. Top: the figure's own title, which is the first block of text, and the gap of at
-    least 20 rows after it. Bottom: the source caption, the gray text at the foot of the figure (the darkest ink
-    in each row is lighter than CAPTION_GRAY there, while the plot above has darker ink)."""
-    a = mpimg.imread(FIGS / f"{name}.png")
-    dark = (a[..., :3].mean(axis=2) if a.ndim == 3 else a).min(axis=1)
-    h, ink = len(dark), dark < BLANK
-    first = int(np.argmax(ink))
-    row, gap = first, 0
-    while gap < 20:                              # walk down through the title until a 20-row gap
-        row += 1
-        gap = gap + 1 if not ink[row] else 0
-    top = row - 4
-    row = h
-    while row > 0 and dark[row - 1] > CAPTION_GRAY:   # up through the gray caption and the blank rows
-        row -= 1
-    while row < h and not ink[row]:                   # back down to the caption's first row of text
-        row += 1
-    bottom = h - (row - 6)                            # cut from 6 rows above the caption to the foot
-    pdf = (FIGS / f"{name}.pdf").read_bytes()
-    box = [float(v) for v in re.search(rb"/MediaBox\s*\[\s*([\d.\s]+)\]", pdf).group(1).split()]
-    k = box[3] / h  # bp per PNG row (same figure, same size)
-    return round(bottom * k, 1), round(top * k, 1)
-
-
+# ---------------------------------------------------------------- figures
 FIGURES = [  # report figure number, file
     (2, "fig_q05_airports_share_late"), (3, "fig_q07_day_of_week"), (4, "fig_q08_month"),
     (5, "fig_q09_share_late_by_year_month"), (6, "09_corr_heatmap")]
 
 
 # ---------------------------------------------------------------- the deck
-def deck(N, trims):
+def deck(N):
     src = "Source: BTS Marketing Carrier On-Time Performance, via Kaggle (R.~Mulla, version " + N["kaggle_version"] + ")."
 
     def figslide(num, name, title, note):
-        b, tp = trims[name]
         return f"""
 \\begin{{frame}}[t]{{{title}}}
   \\vspace{{-4pt}}
   \\centering
-  \\includegraphics[trim=0 {b}bp 0 {tp}bp, clip, height=0.73\\textheight, width=\\textwidth, keepaspectratio]{{figures/{name}}}\\par
+  \\includegraphics[height=0.73\\textheight, width=\\textwidth, keepaspectratio]{{figures/slide_{name}}}\\par
   {{\\scriptsize Report Figure {num}: {N['captions'][name]}{(' ' + note) if note else ''} {src}\\par}}
 \\end{{frame}}
 """
@@ -262,12 +233,12 @@ def deck(N, trims):
     hi, lo = N["mon_hi"], N["mon_lo"]
     body += figslide(4, "fig_q08_month",
                      f"{hi} had the highest share late ({m[hi][0]}, {m[hi][1]} airport-days), {lo} the lowest ({m[lo][0]}, {m[lo][1]})",
-                     "")
+                     "June and July pool three years, the other months two.")
     body += figslide(5, "fig_q09_share_late_by_year_month",
                      f"{N['period_b']} ran later than {N['period_a']}: {N['per_b'][0]} ({N['per_b'][1]} airport-days) against {N['per_a'][0]} ({N['per_a'][1]})", "")
     body += figslide(6, "09_corr_heatmap",
                      f"The 7-day average share late, ending 2 days before, tracks share late (r = {N['r_7d']}) more than traffic does (r = {N['r_sched']})",
-                     "")
+                     "Columns are numbered as the rows; (1) is share late. \\dag{} = true by definition (one variable is computed from the other).")
     body += f"""
 \\begin{{frame}}{{The two models and their fit}}
   Ordinary linear regressions on the same seven predictors known the afternoon before, fitted on {N['n_model']} airport-days.
@@ -324,14 +295,12 @@ def main():
     OUT.mkdir(exist_ok=True)
     (OUT / "figures").mkdir(exist_ok=True)
     N = numbers()
-    trims = {}
+    for old in (OUT / "figures").glob("*.pdf"):  # copies this script wrote earlier
+        old.unlink()
     for _, name in FIGURES:
-        shutil.copy2(FIGS / f"{name}.pdf", OUT / "figures" / f"{name}.pdf")
-        trims[name] = trim_for(name)
-    (OUT / "slides.tex").write_text(deck(N, trims))
-    print("Wrote presentation/slides.tex and presentation/figures/ (" + str(len(FIGURES)) + " figures)")
-    for name, (b, tp) in trims.items():
-        print(f"  {name}: cut {tp} bp (title) from the top and {b} bp (caption) from the bottom")
+        shutil.copy2(FIGS / f"slide_{name}.pdf", OUT / "figures" / f"slide_{name}.pdf")
+    (OUT / "slides.tex").write_text(deck(N))
+    print("Wrote presentation/slides.tex and presentation/figures/ (" + str(len(FIGURES)) + " slide figures)")
     latexmk = shutil.which("latexmk")
     have_beamer = latexmk and subprocess.run(["kpsewhich", "beamer.cls"], capture_output=True, text=True).stdout.strip()
     if not have_beamer:

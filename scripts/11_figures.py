@@ -19,7 +19,7 @@ from matplotlib import patheffects
 from matplotlib.ticker import MultipleLocator, PercentFormatter
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from figure_style import COLORS, NEUTRAL, REPORT_WIDTH, apply_style, save_figure  # noqa: E402
+from figure_style import COLORS, NEUTRAL, REPORT_WIDTH, SLIDE_AREA, apply_style, save_figure  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data" / "processed" / "airport_days.parquet"
@@ -47,15 +47,46 @@ assert CB["share_late"]["label"].startswith("Share of operated departures arrivi
 assert CB["mean_delay"]["label"].startswith("Average arrival delay") and CB["mean_delay"]["units"] == "minutes"
 
 
+# Slide versions (for scripts/19_slides.py): main() draws Figures 2 to 5 a second time with SLIDE = True, at the
+# slide's figure size (figure_style.SLIDE_AREA), without the figure's own title and source caption (the slide shows
+# the finding as its title and the report caption under the figure), and saves them as slide_<name>.png and .pdf.
+# Same data, same drawing code; the report files are not changed.
+SLIDE = False
+
+
+def figsize(height, slide_height=None):
+    return (SLIDE_AREA[0], slide_height or SLIDE_AREA[1]) if SLIDE else (REPORT_WIDTH, height)
+
+
+def finish(fig, bottom):
+    """Tight layout; the report version leaves `bottom` of the figure for the source caption."""
+    fig.tight_layout(rect=(0, 0 if SLIDE else bottom, 1, 1))
+
+
+def save(fig, name):
+    save_figure(fig, f"slide_{name}" if SLIDE else name)
+
+
+def say(text):
+    if not SLIDE:
+        print(text)
+
+
 def title(fig, text, width=66):
+    if SLIDE:
+        return
     fig.suptitle("\n".join(textwrap.wrap(text, width)), x=0.01, ha="left", fontweight="bold")
 
 
 def caption(fig, rows_text):
+    if SLIDE:
+        return
     fig.text(0.01, 0.005, "\n".join(textwrap.wrap(f"{SOURCE} {rows_text}", 125)), ha="left", va="bottom", fontsize=6.5, color="#555555")
 
 
 def show(table, name):
+    if SLIDE:
+        return
     print(f"\n=== summary table behind {name} ===")
     with pd.option_context("display.width", 200, "display.max_rows", 100):
         print(table.to_string(index=False))
@@ -135,12 +166,12 @@ def fig_q05(t, shown=10):
     overall = 100 * t.share_late.mean()
     show(tab.assign(mean_share_late_pct=(100 * tab.mean_share_late).round(2), p25_pct=(100 * tab.p25).round(2),
                     p75_pct=(100 * tab.p75).round(2)).drop(columns=["mean_share_late", "p25", "p75"]), "fig_q05")
-    print(f"All airport-days: n = {len(t):,}, mean share late = {overall:.2f}%")
+    say(f"All airport-days: n = {len(t):,}, mean share late = {overall:.2f}%")
     sel = pd.concat([tab.head(shown), tab.tail(shown)]).reset_index(drop=True)
     y = np.r_[np.arange(2 * shown + 1, shown + 1, -1), np.arange(shown, 0, -1)]  # one empty row between the groups
     ends = [0, len(sel) - 1]  # the comparison to see first: highest and lowest
     dark, light = NEUTRAL["text"], "#8C8C8C"
-    fig, ax = plt.subplots(figsize=(REPORT_WIDTH, 6.0))
+    fig, ax = plt.subplots(figsize=figsize(6.0, 3.3))  # 20 airports need more height on a slide
     ax.hlines(y, 100 * sel.p25, 100 * sel.p75, color="#BDBDBD", linewidth=2.2, zorder=1)
     ax.scatter(100 * sel.mean_share_late, y, s=34, color=[dark if i in ends else light for i in range(len(sel))],
                edgecolor="none", zorder=3)
@@ -155,25 +186,26 @@ def fig_q05(t, shown=10):
     ax.text(1, shown + 1, f"... ranks {shown + 1}-{len(tab) - shown}: {len(tab) - 2 * shown} airports not shown ...",
             va="center", fontsize=8, color="#555555", style="italic")
     ax.set_ylim(0.3, 2 * shown + 1.7)
-    ax.set_xlim(0, np.ceil(100 * sel.p75.max() / 5) * 5 + 8)
-    ax.xaxis.set_major_locator(MultipleLocator(5))
+    ax.set_xlim(0, np.ceil(100 * sel.p75.max() / 5) * 5 + (18 if SLIDE else 8))  # slide: room for the value labels
+    ax.xaxis.set_major_locator(MultipleLocator(10 if SLIDE else 5))
     ax.xaxis.set_major_formatter(PercentFormatter(decimals=0))
-    ax.set_xlabel(SHARE_AXIS)
-    ax.set_ylabel(f"{CB['origin']['label']} (rank of 74)")
+    ax.set_xlabel("Share of departures arriving 15+ min late (%)" if SLIDE else SHARE_AXIS)
+    ax.set_ylabel("Airport (rank of 74)" if SLIDE else f"{CB['origin']['label']} (rank of 74)")
     ax.grid(axis="y", visible=False)
     from matplotlib.lines import Line2D
     ax.legend(handles=[Line2D([], [], marker="o", color=light, linestyle="none", markersize=6, label="Airport mean"),
                        Line2D([], [], color="#BDBDBD", linewidth=2.2, label="Middle half of the airport's days"),
                        Line2D([], [], color=NEUTRAL["edge"], linestyle="--", linewidth=1,
                               label=f"All airport-days: {overall:.1f}%")],
-              loc="center right", bbox_to_anchor=(1, 0.45), fontsize=7.5, frameon=True, framealpha=1, edgecolor="none")
+              loc="lower right" if SLIDE else "center right", bbox_to_anchor=(1, 0.04 if SLIDE else 0.45), fontsize=7.5,
+              frameon=True, framealpha=1, edgecolor="none")
     title(fig, "EWR had the highest share of late departures of 74 large airports and HNL the lowest (28.5% against "
                "13.4% of operated departures arriving 15+ minutes late, 791 airport-days each).", 70)
-    fig.tight_layout(rect=(0, 0.06, 1, 1))
+    finish(fig, 0.06)
     caption(fig, f"Rows: the {2 * shown} airports shown cover {sel.airport_days.sum():,} airport-days; all 74 airports "
                  f"cover {len(t):,} airport-days with an outcome (of 58,534). Each airport-day counts once. Middle half: "
                  "25th to 75th percentile of the airport's daily share late.")
-    save_figure(fig, "fig_q05_airports_share_late")
+    save(fig, "fig_q05_airports_share_late")
     return tab
 
 
@@ -196,12 +228,13 @@ def two_panel_spread(t, key, labels, highlight, name, finding, xlabel, show_year
         tab["years"] = years.values
     show(tab, name)
     overall = {"share": 100 * t.share_late.mean(), "delay": t.mean_delay.mean()}
-    print(f"All airport-days: n = {len(t):,}, mean share late = {overall['share']:.2f}%, mean delay = {overall['delay']:.2f} min")
+    say(f"All airport-days: n = {len(t):,}, mean share late = {overall['share']:.2f}%, mean delay = {overall['delay']:.2f} min")
     dark, light, bar = NEUTRAL["text"], "#8C8C8C", "#BDBDBD"
-    fig, axes = plt.subplots(2, 1, figsize=(REPORT_WIDTH, 6.6), sharex=True)
+    fig, axes = plt.subplots(2, 1, figsize=figsize(6.6, 3.1), sharex=True)
     x = np.arange(len(tab))
-    panels = [(axes[0], "share", "mean_share_late_pct", "Share of departures\narriving 15+ min late (%)", "{:.1f}%"),
-              (axes[1], "delay", "mean_delay_min", "Average arrival delay\n(minutes)", "{:.2f} min")]
+    panels = [(axes[0], "share", "mean_share_late_pct", "Share late (%)" if SLIDE else "Share of departures\narriving 15+ min late (%)", "{:.1f}%"),
+              (axes[1], "delay", "mean_delay_min", "Avg. delay (min)" if SLIDE else "Average arrival delay\n(minutes)", "{:.2f} min")]
+    show_years = show_years and not SLIDE  # slide: no years row (the slide's note says which years each month pools)
     for ax, kind, col, ylab, fmt in panels:
         v, lo, hi = tab[col].values, tab[f"p25_{kind}_{'pct' if kind == 'share' else 'min'}"].values, tab[f"p75_{kind}_{'pct' if kind == 'share' else 'min'}"].values
         marked = [list(tab[key]).index(k) for k in highlight[col]]
@@ -229,9 +262,10 @@ def two_panel_spread(t, key, labels, highlight, name, finding, xlabel, show_year
     axes[0].legend(handles=[Line2D([], [], marker="o", color=light, linestyle="none", markersize=6, label="Mean"),
                             Line2D([], [], color=bar, linewidth=2.6, label="Middle half of airport-days"),
                             Line2D([], [], color=NEUTRAL["edge"], linestyle="--", linewidth=1, label="Mean of all airport-days")],
-                   loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=3, fontsize=7.5, frameon=False)
-    axes[1].set_xticks(x, tab.label)
-    axes[1].set_xlabel(xlabel)
+                   loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=3, fontsize=7.5, frameon=False,
+                   **({"handlelength": 1.5, "columnspacing": 1.0} if SLIDE else {}))
+    axes[1].set_xticks(x, [lab[:3] for lab in tab.label] if SLIDE else tab.label)
+    axes[1].set_xlabel(xlabel.replace("Day of Week", "Day of week") if SLIDE else xlabel)
     if show_years:  # the years each group's airport-days come from, in a row under the group labels
         tr = axes[1].get_xaxis_transform()  # x in data units, y in axes units
         for xi, yrs in zip(x, years.values):
@@ -240,13 +274,13 @@ def two_panel_spread(t, key, labels, highlight, name, finding, xlabel, show_year
         axes[1].text(-0.6, -0.15, "Years:", transform=tr, ha="right", va="top", fontsize=7, color="#555555")
         axes[1].xaxis.labelpad = 34
     title(fig, finding)
-    fig.tight_layout(rect=(0, 0.075, 1, 1))
+    finish(fig, 0.075)
     caption(fig, f"Rows: {len(t):,} airport-days with an outcome (of 58,534); "
                  f"{tab.airport_days.min():,}-{tab.airport_days.max():,} airport-days per {xlabel.split(' (')[0].lower()}; "
                  f"each airport-day counts once. Dashed lines: all airport-days, {overall['share']:.1f}% and "
                  f"{overall['delay']:.2f} min. Middle half: 25th to 75th percentile. Early arrivals count as negative minutes."
                  + (" Each month pools the years shown under it: June and July three years, the other months two." if show_years else ""))
-    save_figure(fig, name)
+    save(fig, name)
     return tab
 
 
@@ -274,11 +308,12 @@ def fig_q09(t):
     lines = [(2019, COLORS["period"]["2019"], "-", "2019"),
              (2021, COLORS["period"]["June 2021-July 2022"], "-", "June-December 2021"),
              (2022, COLORS["period"]["June 2021-July 2022"], "--", "January-July 2022")]
-    fig, ax = plt.subplots(figsize=(REPORT_WIDTH, 5.0))
+    fig, ax = plt.subplots(figsize=figsize(5.0))
     for yr, color, style, label in lines:
         d = tab[tab.year == yr]
+        short = {"June-December 2021": "Jun-Dec 2021", "January-July 2022": "Jan-Jul 2022"}.get(label, label) if SLIDE else label
         ax.plot(d.month - 1, d.mean_share_late_pct, color=color, linestyle=style, linewidth=2, marker="o", markersize=4.5,
-                label=f"{label} (n = {d.airport_days.sum():,})")
+                label=f"{short} (n = {d.airport_days.sum():,})")
     hi, lo = tab.mean_share_late_pct.idxmax(), tab.mean_share_late_pct.idxmin()
     # highest month: label centred above the point; lowest month: label to the lower right of the point, so it
     # stays clear of the "Same months compared" box in the lower left (analyst's fix, 2026-12-19)
@@ -290,37 +325,33 @@ def fig_q09(t):
                     path_effects=[patheffects.withStroke(linewidth=3, foreground="white")])
     m = match.set_index(["months", "year"]).mean_share_late_pct
     n = match.set_index(["months", "year"]).airport_days
-    ax.text(0.01, 0.03, "Same months compared:\n"
+    ax.text(0.01, 0.97 if SLIDE else 0.03, "Same months compared:\n"
             f"Jun-Dec: 2019 {m['Jun-Dec', 2019]:.1f}% (n = {n['Jun-Dec', 2019]:,}), 2021 {m['Jun-Dec', 2021]:.1f}% (n = {n['Jun-Dec', 2021]:,})\n"
             f"Jan-Jul: 2019 {m['Jan-Jul', 2019]:.1f}% (n = {n['Jan-Jul', 2019]:,}), 2022 {m['Jan-Jul', 2022]:.1f}% (n = {n['Jan-Jul', 2022]:,})",
-            transform=ax.transAxes, ha="left", va="bottom", fontsize=7.5, color=NEUTRAL["text"], linespacing=1.3,
+            transform=ax.transAxes, ha="left", va="top" if SLIDE else "bottom", fontsize=7 if SLIDE else 7.5,
+            color=NEUTRAL["text"], linespacing=1.3,
             bbox={"facecolor": "white", "edgecolor": "#CCCCCC", "pad": 3})
-    ax.set_xticks(range(12), MONTHS)
+    ax.set_xticks(range(12), [m[0] for m in MONTHS] if SLIDE else MONTHS)
     ax.set_xlim(-0.5, 11.5)
-    ax.set_ylim(9, 27.5)
-    ax.yaxis.set_major_locator(MultipleLocator(2))
+    ax.set_ylim(6 if SLIDE else 9, 40 if SLIDE else 27.5)  # slide: the "Same months compared" box sits above the lines
+    ax.yaxis.set_major_locator(MultipleLocator(4 if SLIDE else 2))
     ax.yaxis.set_major_formatter(PercentFormatter(decimals=0))
-    ax.set_ylabel("Share of departures\narriving 15+ min late (%)")
+    ax.set_ylabel("Share late (%)" if SLIDE else "Share of departures\narriving 15+ min late (%)")
     ax.set_xlabel(CB["month"]["label"])
     ax.grid(axis="x", visible=False)
-    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), fontsize=7, ncol=3, frameon=False, handlelength=2.5,
-              columnspacing=1.2)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.45 if SLIDE else 0.5, 1.0), fontsize=6.5 if SLIDE else 7, ncol=3, frameon=False,
+              handlelength=1.8 if SLIDE else 2.5, columnspacing=0.8 if SLIDE else 1.2)
     title(fig, "The share of late departures was higher in June 2021-July 2022 (20.6%, 31,516 airport-days) than in 2019 (18.3%, "
                "27,005); the highest month was July 2021 (24.0%, 2,294) and the lowest September 2019 (13.2%, 2,216).")
-    fig.tight_layout(rect=(0, 0.075, 1, 1))
+    finish(fig, 0.075)
     caption(fig, f"Rows: {len(t):,} airport-days with an outcome (of 58,534); {tab.airport_days.min():,}-{tab.airport_days.max():,} "
                  "per month; each airport-day counts once. 2020 to May 2021 are not in the data. The period means in the title "
                  "pool different months: June and July count twice in June 2021-July 2022.")
-    save_figure(fig, "fig_q09_share_late_by_year_month")
+    save(fig, "fig_q09_share_late_by_year_month")
 
 
-def main():
-    apply_style("report")
-    plt.rcParams["savefig.bbox"] = "standard"  # keep the saved width at exactly 6.5 inches
-    d = pd.read_parquet(DATA)
-    t = d[d.share_late.notna()].copy()
-    t["share_late"], t["mean_delay"] = t.share_late.astype(float), t.mean_delay.astype(float)
-    fig_q04(t)
+def figures_2_to_5(t):
+    """Report Figures 2 to 5, in report order."""
     fig_q05(t)
     two_panel_spread(t, "day_of_week", DAYS, {"mean_share_late_pct": [5, 2], "mean_delay_min": [2, 4]}, "fig_q07_day_of_week",
               "Fridays had the highest share of late departures (21.5%, 8,362 airport-days) and Tuesdays the lowest (17.4%, 8,433); "
@@ -331,6 +362,20 @@ def main():
               "average delay ran from 10.57 minutes in June to -0.09 minutes in September.", f"{CB['month']['label']}",
               show_years=True, note={("mean_delay_min", 9): " (below 0)"}, label_above=True)
     fig_q09(t)
+
+
+def main():
+    apply_style("report")
+    plt.rcParams["savefig.bbox"] = "standard"  # keep the saved width at exactly 6.5 inches
+    d = pd.read_parquet(DATA)
+    t = d[d.share_late.notna()].copy()
+    t["share_late"], t["mean_delay"] = t.share_late.astype(float), t.mean_delay.astype(float)
+    fig_q04(t)
+    figures_2_to_5(t)
+    global SLIDE
+    SLIDE = True  # second pass: slide versions of report Figures 2 to 5 (used by scripts/19_slides.py)
+    plt.rcParams["savefig.bbox"] = "tight"  # slide versions: keep every label inside the saved file
+    figures_2_to_5(t)
 
 
 if __name__ == "__main__":

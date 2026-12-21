@@ -196,6 +196,7 @@ def correlations(d):
           f"{int(n.values.min()):,} to {int(n.values.max()):,}; rows with every variable present {int(x.notna().all(axis=1).sum()):,}")
 
     heatmap(x, r, n, len(d))
+    heatmap(x, r, n, len(d), slide=True)  # slide version for scripts/19_slides.py
 
 
 # Heat map: the full matrix above is saved as tables; the figure shows 12 of the 16 variables. Left out:
@@ -213,10 +214,12 @@ BY_DEFINITION = {("share_late", "bad_day"), ("share_late", "n_late"), ("cancel_s
                  ("share_late_lag2", "share_late_7d_lag2")}
 
 
-def heatmap(x, r, n, rows):
+def heatmap(x, r, n, rows, slide=False):
+    """slide=True: the slide version (slide_09_corr_heatmap), drawn at the slide's figure size
+    (figure_style.SLIDE_AREA) without its own title and source caption, for scripts/19_slides.py."""
     import sys
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from figure_style import NEUTRAL, REPORT_WIDTH, apply_style, save_figure
+    from figure_style import NEUTRAL, REPORT_WIDTH, SLIDE_AREA, apply_style, save_figure
     apply_style("report")
     plt.rcParams["savefig.bbox"] = "standard"  # keep the saved width at exactly 6.5 inches
     cols = [c for c, _ in HEAT_VARS]
@@ -224,24 +227,32 @@ def heatmap(x, r, n, rows):
     k = len(cols)
     lower = np.tril(np.ones((k, k), bool), -1)  # each pair once, below the diagonal
     shown = [(cols[i], cols[j], rr.iloc[i, j], int(nn.iloc[i, j])) for i in range(k) for j in range(k) if lower[i, j]]
-    print(f"heat map: {k} variables, {len(shown)} pairs, rows used per cell "
-          f"{min(p[3] for p in shown):,} to {max(p[3] for p in shown):,}")
+    if not slide:
+        print(f"heat map: {k} variables, {len(shown)} pairs, rows used per cell "
+              f"{min(p[3] for p in shown):,} to {max(p[3] for p in shown):,}")
     out = pd.DataFrame([{"Row": a, "Column": b, "r": round(v, 4), "Rows used (n)": m,
                          "By definition": "yes" if (a, b) in BY_DEFINITION or (b, a) in BY_DEFINITION else "no"} for a, b, v, m in shown])
-    with pd.option_context("display.width", 200, "display.max_rows", 100):
-        print(out.to_string(index=False))
-    fig, ax = plt.subplots(figsize=(REPORT_WIDTH, 6.6))
+    if not slide:
+        with pd.option_context("display.width", 200, "display.max_rows", 100):
+            print(out.to_string(index=False))
+    fig, ax = plt.subplots(figsize=(SLIDE_AREA[0], 3.2) if slide else (REPORT_WIDTH, 6.6))
     im = ax.imshow(np.where(lower, rr.values, np.nan), cmap="RdBu_r", vmin=-1, vmax=1)
     for i in range(k):
         for j in range(i):
             v = rr.iloc[i, j]
             mark = "\u2020" if (cols[i], cols[j]) in BY_DEFINITION or (cols[j], cols[i]) in BY_DEFINITION else ""
-            ax.text(j, i, f"{v:.2f}{mark}", ha="center", va="center", fontsize=7,
+            ax.text(j, i, f"{v:.2f}{mark}", ha="center", va="center", fontsize=6 if slide else 7,
                     color="white" if abs(v) > 0.6 else NEUTRAL["text"])
     names = [lab for _, lab in HEAT_VARS]
-    ax.set_yticks(range(1, k), names[1:], fontsize=7.5)
-    ax.set_xticks(range(k - 1), names[:-1], rotation=45, ha="right",
-                  rotation_mode="anchor", fontsize=7.5)
+    if slide:  # numbered variables: rows carry name and number, columns the number only (no slanted names)
+        ax.set_yticks(range(1, k), [f"{lab.replace(chr(10), ' ').replace('average share late, to', 'avg. share late, to')}  ({i + 1})"
+                                    for i, lab in enumerate(names) if i > 0], fontsize=7)
+        ax.set_xticks(range(k - 1), [f"({i + 1})" for i in range(k - 1)], fontsize=7)
+        ax.text(0, 0.35, f"(1) {names[0]}", ha="left", va="bottom", fontsize=7, color=NEUTRAL["text"])
+    else:
+        ax.set_yticks(range(1, k), names[1:], fontsize=7.5)
+        ax.set_xticks(range(k - 1), names[:-1], rotation=45, ha="right",
+                      rotation_mode="anchor", fontsize=7.5)
     ax.set_xlim(-0.5, k - 1.5)
     ax.set_ylim(k - 0.5, 0.5)
     ax.grid(False)
@@ -252,13 +263,18 @@ def heatmap(x, r, n, rows):
         ax.axhline(g - 0.5 if g > 0 else 0, color="white", linewidth=2.5)
         ax.axvline(g - 0.5, color="white", linewidth=2.5)
     cb = fig.colorbar(im, ax=ax, fraction=0.035, pad=0.02, ticks=[-1, -0.5, 0, 0.5, 1])
-    cb.set_label("Correlation r (0 = no straight-line relationship)", fontsize=8)
+    cb.set_label("Correlation r" if slide else "Correlation r (0 = no straight-line relationship)", fontsize=8)
     cb.ax.tick_params(labelsize=7.5)
     cb.outline.set_visible(False)
     sl = dict(zip(cols, rr["share_late"]))
     assert round(sl["share_late_7d_lag2"], 2) == 0.39 and round(sl["flights_scheduled"], 2) == 0.11  # numbers in the title
     text = ("An airport's 7-day average share late, ending 2 days before, tracks its share late (r = 0.39) more closely "
             "than its traffic does (r = 0.11)")  # the analyst's finding sentence
+    if slide:
+        fig.tight_layout()
+        with plt.rc_context({"savefig.bbox": "tight"}):  # keep every label inside the saved file
+            save_figure(fig, "slide_09_corr_heatmap")
+        return
     fig.suptitle("\n".join(textwrap.wrap(text, 66)), x=0.01, ha="left", fontweight="bold")
     fig.tight_layout(rect=(0, 0.09, 1, 1))
     cap = ("Source: U.S. DOT Bureau of Transportation Statistics, Marketing Carrier On-Time Performance, via Kaggle \"Flight "
